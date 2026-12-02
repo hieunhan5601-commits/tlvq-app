@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tiến Lên Vương Quốc</title><meta name="description" content="Tiến Lên hoá quân: đánh bài dàn binh, đè, chặt, giữ Ngai qua 3 ải. Bản chơi thử, một người, chơi ngay trên điện thoại hoặc máy tính."><meta name="theme-color" content="#100e14"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tiến Lên VQ"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Tiến Lên Vương Quốc"><meta property="og:description" content="Tiến Lên hoá quân: đánh bài dàn binh, đè, chặt, giữ Ngai qua 3 ải. Bản chơi thử, một người, chơi ngay trên điện thoại hoặc máy tính."><meta property="og:url" content="https://tlvq.bloodflame.app/"><meta property="og:image" content="https://tlvq.bloodflame.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>:root{color-scheme:dark}html,body{background:#100e14}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Tiến Lên Vương Quốc</title><meta name="description" content="Tiến Lên hoá quân: đánh bài dàn binh, đè, chặt, giữ Ngai qua 3 ải. Bản chơi thử, một người, chơi ngay trên điện thoại hoặc máy tính."><meta name="theme-color" content="#100e14"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tiến Lên VQ"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Tiến Lên Vương Quốc"><meta property="og:description" content="Tiến Lên hoá quân: đánh bài dàn binh, đè, chặt, giữ Ngai qua 3 ải. Bản chơi thử, một người, chơi ngay trên điện thoại hoặc máy tính."><meta property="og:url" content="https://tlvq.bloodflame.app/"><meta property="og:image" content="https://tlvq.bloodflame.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>:root{color-scheme:dark}html,body{background:#100e14}body{margin:0}[hidden]{display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Grenze+Gotisch:wght@600;700&family=VT323&display=swap">
@@ -29,6 +29,9 @@ body { font: 14px/1.45 var(--f-body); -webkit-tap-highlight-color: transparent; 
 button { font: inherit; color: inherit; }
 button:focus-visible, .card:focus-visible, .buff:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
+/* Chặn phóng màn (Founder 02/12 lần 4: màn bị phóng to, chạm bãi lệch): mọi chỗ chỉ cho cuộn, không chụm phóng, không chạm đúp phóng.
+   Bãi (#cv) và tay bài vẫn touch-action: none như cũ (luật riêng ghi đè luật chung này). */
+*, *::before, *::after { touch-action: pan-x pan-y; }
 #cv { position: fixed; inset: 0; display: block; touch-action: none; background: #0d0b10; }
 .box { background: rgba(14, 10, 20, .86); border: 2px solid var(--ink); box-shadow: inset 0 0 0 1px var(--stone-2), 0 6px 18px rgba(0, 0, 0, .5); border-radius: 2px; }
 
@@ -109,7 +112,7 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
 .hand { justify-self: stretch; display: flex; gap: 0; align-items: flex-end; justify-content: center; min-height: calc(74px * var(--cs) + 16px); padding-top: 16px; overflow: visible; min-width: 0; }
 .hand .card + .card { margin-left: var(--ov, 6px); }
 .hand, .hand .card { touch-action: none; }   /* rê ngón qua các lá để chọn nhiều lá: chặn cuộn/phóng màn khi kéo trên tay bài */
-.bottom .btn { touch-action: manipulation; }   /* chạm nhanh hai lá không bị phóng to màn, không trễ 300 ms */
+.bottom .btn { touch-action: pan-x pan-y; }   /* chạm nhanh hai lá không bị phóng to màn, không trễ 300 ms */
 .bars { display: grid; gap: 8px; width: min(520px, calc(46 * var(--vw))); padding: 10px 0 14px; }
 .qbar { display: grid; grid-template-columns: 70px 1fr 90px; align-items: center; gap: 8px; font-family: var(--f-px); font-size: 20px; line-height: 1; }
 .qbar em { font-style: normal; color: var(--bone-2); }
@@ -136,7 +139,7 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn:not(:disabled):hover { filter: brightness(1.15); }
 
-.overlay { position: fixed; inset: 0; background: rgba(5, 3, 8, .72); display: grid; place-items: center; z-index: 20; padding: 12px; }
+.overlay { position: fixed; inset: 0; background: rgba(5, 3, 8, .72); display: grid; place-items: center; z-index: 20; padding: max(12px, var(--sat)) max(12px, var(--sar)) max(12px, var(--sab)) max(12px, var(--sal)); }   /* chừa vùng an toàn (Founder 02/12 lần 4: khung chọn Lord chui dưới thanh trạng thái) */
 .panel { padding: 16px 20px; width: min(820px, 100%); max-height: 100%; overflow: auto; }
 .panel.wide { width: min(1080px, 100%); }
 .panel h2 { margin: 0 0 4px; font-family: var(--f-goth); font-size: 30px; font-weight: 700; line-height: 1.1; }
@@ -249,7 +252,7 @@ html.thap .bars { width: min(420px, calc(40 * var(--vw))); padding: 4px 0 6px; g
 html.thap .act { gap: 3px; padding-bottom: 2px; } html.thap .count { font-size: 13px; }
 html.thap .btn { padding: 4px 9px; font-size: 13px; } html.thap .btn.end { padding: 7px 14px; font-size: 15px; }
 html.thap .toast { top: 56px; font-size: 12px; padding: 4px 10px; }
-html.thap .overlay { padding: 6px; }
+html.thap .overlay { padding: max(6px, var(--sat)) max(6px, var(--sar)) max(6px, var(--sab)) max(6px, var(--sal)); }
 html.thap .panel { padding: 10px 14px; } html.thap .panel h2 { font-size: 22px; } html.thap .panel h3 { font-size: 18px; margin-top: 8px; }
 /* Bản 9 · lá Lord (lá buff có hình PixelLab, khung đá quý đổi màu theo độ hiếm) */
 .buff.the { width: 104px; height: 126px; padding: 0; display: block; background: none; border: 0; box-shadow: none; border-radius: 0; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .65)); }
@@ -1992,10 +1995,34 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   /* Khổ màn chơi lấy theo innerWidth/innerHeight. Ảnh iPhone thứ hai của Founder (02/12) cho thấy đó đúng là phần trang hiện được (873 điểm trên máy 932):
      dải đen ở đáy nằm ngoài trang, do iOS chạy app màn hình chính với thanh trạng thái trong suốt. Lần sửa trước lấy screen.height làm màn chơi tràn mất 59 điểm,
      đã bỏ. Bản web nay dùng thanh trạng thái đặc (tools/web_build.py) để trang bắt đầu ngay dưới thanh trạng thái. */
-  const AW = () => XOAY() ? innerHeight : innerWidth, AH = () => XOAY() ? innerWidth : innerHeight;   // khổ màn chơi sau khi xoay
-  const local = (e) => XOAY() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];        // toạ độ chạm → toạ độ màn chơi
+  /* Ảnh iPhone của Founder 02/12 tối (lần 4, "không thể tương tác lên chiến trường"): màn bị phóng to khoảng 1,14 lần (chạm đúp hoặc chụm hai ngón).
+     Đo trên ảnh: bãi to gấp 1,14, lá bài lại nhỏ đi (Safari iOS trả innerWidth/innerHeight theo vùng đang phóng, nên lá tính theo khổ nhỏ),
+     thanh trên và nút Kết lượt tràn ra ngoài màn, chạm bãi lệch ô vì toạ độ chạm đổi bằng innerWidth.
+     Nay: chặn phóng (touch-action trong style.css, gesturestart, thẻ viewport của bản web); lỡ bị phóng thì đưa về tỉ lệ 1 và giữ khổ cũ;
+     toạ độ chạm tính theo khung #app thật trên màn (getBoundingClientRect), đúng cả khi xoay, phóng hay lệch. */
+  const APP = $('app'), VP = { w: innerWidth, h: innerHeight };
+  const phong = () => { const v = window.visualViewport; return !!v && v.scale > 1.02; };   // màn đang bị phóng to
+  const AW = () => XOAY() ? VP.h : VP.w, AH = () => XOAY() ? VP.w : VP.h;   // khổ màn chơi sau khi xoay (khổ lúc chưa phóng)
+  const local = (e) => {   // toạ độ chạm (client) → toạ độ màn chơi (điểm CSS trong #app)
+    const r = APP.getBoundingClientRect(), w = APP.offsetWidth || 1, h = APP.offsetHeight || 1;
+    return XOAY() ? [(e.clientY - r.top) * w / (r.height || w), (r.right - e.clientX) * h / (r.width || h)]
+      : [(e.clientX - r.left) * w / (r.width || w), (e.clientY - r.top) * h / (r.height || h)];
+  };
+  const VPM = document.querySelector('meta[name="viewport"]');
+  let veLai = -1e9;
+  function veTiLe1() {   // đưa màn về tỉ lệ 1: đổi tạm thẻ viewport (Safari iOS kẹp lại tỉ lệ theo maximum-scale) rồi trả như cũ
+    if (!VPM || !phong() || performance.now() - veLai < 400) return; veLai = performance.now();
+    const c = VPM.getAttribute('content') || 'width=device-width, initial-scale=1';
+    VPM.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+    setTimeout(() => { VPM.setAttribute('content', c); setTimeout(() => { if (!phong()) resize(); }, 150); }, 80);
+  }
+  for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });   // Safari iOS: chụm hai ngón
+  document.addEventListener('touchmove', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (phong()) veTiLe1(); else if (VP.w !== innerWidth || VP.h !== innerHeight) resize(); });
   function layoutMode() {
-    ROOT.classList.toggle('xoay', isPhone() && innerHeight > innerWidth);
+    if (phong()) veTiLe1(); else { VP.w = innerWidth; VP.h = innerHeight; }   // đang bị phóng: giữ khổ cũ, không dựng lại theo vùng phóng
+    ROOT.classList.toggle('xoay', isPhone() && VP.h > VP.w);
     const w = AW(), h = AH(), st = ROOT.style;
     st.setProperty('--aw', w + 'px'); st.setProperty('--ah', h + 'px'); st.setProperty('--vw', w / 100 + 'px'); st.setProperty('--vh', h / 100 + 'px');
     ROOT.classList.toggle('hep', w < 760); ROOT.classList.toggle('thap', h < 520); ROOT.classList.toggle('rong', w >= 1100 && h >= 700);
@@ -2050,6 +2077,13 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     for (let i = 0; i < n; i++) {
       const row = Math.floor(i / 6), col = Math.floor((i % 6) / 3) ? 0.5 : -0.5, m = i % 3;
       out.push({ du: -sg * row * (u.step || 0.62) + (r() - 0.5) * 0.1, dv: col + (row % 2 ? 0.22 : -0.22) + (m - 1) * 0.26 + (r() - 0.5) * 0.08, ph: r() * 8, dead: null, lag: row * 0.05 + r() * 0.16, ou: 0, ov: 0, mv: null });
+    }
+    // Founder 02/12 lần 4: "quân địch dù đã được thiết kế ô cờ để đứng nhưng vẫn đứng lệch". Toán ít lính chỉ có cột trái (dv −1 … −0,46),
+    // nên đứng hẳn ra mép trái ô, có toán ra cả ngoài lưới. Nay dời cả toán cho tâm các hình lính trùng tâm làn;
+    // giặc đứng trên ô nên dời cả theo chiều sâu cho tâm toán trùng tâm ô. Quân ta đứng trước bàn xếp từ hàng đầu lùi về, giữ chiều sâu như cũ.
+    if (out.length) {
+      const mu = out.reduce((a, f) => a + f.du, 0) / out.length, mv = out.reduce((a, f) => a + f.dv, 0) / out.length;
+      for (const f of out) { f.dv -= mv; if (u.side !== 'ta') f.du -= mu; }
     }
     return out;
   }
