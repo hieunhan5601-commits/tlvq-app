@@ -444,36 +444,25 @@ html.thap.hep .thao-vi, html.thap.hep .thao-nhac { font-size: 12.5px; line-heigh
 .thao-tong { margin: 6px 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.45; }
 .thao-tong li { margin: 3px 0; }
 
-/* Bảng trên bãi (Founder 02/12 tối: "dời thanh máu và các chỉ số của địch về hiển thị trên khu vực lều trại của địch luôn cho tối ưu UI, phe ta nếu được cũng nên như vậy").
-   Giặc: tên trận, lượt, máu trại (hoặc giáp trùm), đợt, tổng sát thương và giáp, đặt trên nóc lều trại giặc (trận trùm: trên đầu trùm).
-   Ta: máu Ngai, tổng sát thương và giáp (có mũi tên xem trước khi chạm ô), đặt trên nóc Ngai. Bảng góc trên phải và ô chỉ số góc dưới trái ẩn khi đang trận. */
-.bang-bai { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; transform: translate(-9999px, 0); padding: 3px 7px 4px; text-align: center; white-space: nowrap;
-  font-family: var(--f-px); line-height: 1; background: rgba(10, 8, 14, .84); border: 2px solid var(--ink); box-shadow: inset 0 0 0 1px var(--stone-2), 0 3px 8px rgba(0, 0, 0, .45); }
+/* Thanh máu trên bãi (Founder 02/12 khuya: "Tinh gọn hết mức có thể phần này đặc biệt là thanh máu. Như kiểu một thanh máu trên đầu boss là được").
+   Không khung, không tên, không lượt: một hàng số (máu, tổng sát thương, tổng giáp) và một thanh máu mảnh, đặt giữa ngay trên đầu trùm / nóc lều trại / nóc Ngai.
+   Tên trận, lượt, đợt: chạm vào lều trại / trùm / Ngai để xem (dòng chữ giữa màn). Bề ngang thanh theo độ phóng camera (--bw). */
+.bang-bai { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; transform: translate(-9999px, 0); display: grid; justify-items: center; gap: 2px;
+  font-family: var(--f-px); line-height: 1; white-space: nowrap; }
 .bang-bai[hidden] { display: none; }
-.bang-bai::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--stone-2); border-bottom: 0; }   /* mũi nhọn chỉ xuống lều / Ngai */
-.bang-bai.lech::after { display: none; }
-.bang-bai.ben-phai::after { left: -7px; right: auto; top: 50%; bottom: auto; margin: -5px 0 0 0; border: 5px solid transparent; border-right-color: var(--stone-2); border-left: 0; }
-.bang-bai.ben::after { left: auto; right: -7px; top: 50%; bottom: auto; margin: -5px 0 0 0; border: 5px solid transparent; border-left-color: var(--stone-2); border-right: 0; }
-.bb-ten { font-size: 16px; color: var(--bone); max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
-.bb-ten b { color: #ff9a8a; font-weight: 400; }
-.bb-bar { position: relative; width: 168px; height: 12px; margin: 3px auto 2px; background: #000; box-shadow: inset 0 0 0 1px var(--stone-2); }
-.bb-bar s { position: absolute; inset: 1px auto 1px 1px; width: 100%; background: #8e3a2a; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18); transition: width .25s steps(5); }
-.bb-bar.boss s { background: #b8283a; }
-.bb-bar.ngai s { background: #c42a24; }
-.bb-bar em { position: absolute; inset: 0; font: 13px/12px var(--f-px); font-style: normal; color: #fff; text-shadow: 1px 1px 0 #000; }
-.bb-hang { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.bang-bai.ta .bb-hang { justify-content: center; }
-.bb-sub { font-size: 15px; color: #e8b0a0; }
-.bb-q { display: flex; gap: 10px; }
-.bb-q span { display: flex; align-items: center; gap: 3px; font-size: 18px; }
-.bb-q b { font-weight: 400; } .bb-q .sat b { color: #ffb08a; } .bb-q .giap b { color: #9fc3e6; }
-.bb-q b small { font-size: 14px; color: var(--bone-3); margin: 0 1px; } .bb-q b u { text-decoration: none; color: var(--gold); }
-.bb-q .ico { width: 14px; height: 14px; }
-.bang-bai.giac.trum { border-color: #3a0c10; box-shadow: inset 0 0 0 1px #8e2a2a, 0 0 10px rgba(184, 40, 58, .45); }
-html.thap .bang-bai { padding: 2px 5px 3px; }
-html.thap .bb-ten { font-size: 13px; max-width: 170px; }
-html.thap .bb-bar { width: 128px; height: 9px; margin: 2px auto 1px; } html.thap .bb-bar em { font-size: 11px; line-height: 9px; }
-html.thap .bb-sub { font-size: 12px; } html.thap .bb-q { gap: 7px; } html.thap .bb-q span { font-size: 14px; } html.thap .bb-q .ico { width: 11px; height: 11px; } html.thap .bb-q b small { font-size: 11px; }
+.bb-hang { display: flex; align-items: center; gap: 7px; font-size: 15px; text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000; }
+.bb-n { font-style: normal; color: #ff8f80; }
+.bb-q { display: flex; gap: 7px; }
+.bb-q span { display: flex; align-items: center; gap: 2px; }
+.bb-q b { font-weight: 400; } .bb-q .sat b { color: #ffc2a0; } .bb-q .giap b { color: #b4d4f0; }
+.bb-q b small { font-size: 12px; color: var(--bone-3); margin: 0 1px; } .bb-q b u { text-decoration: none; color: var(--gold); }
+.bb-q .ico { width: 11px; height: 11px; filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); }
+.bb-bar { position: relative; width: var(--bw, 64px); height: 6px; background: #120a0c; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #3c2a2c; }
+.bb-bar s { position: absolute; inset: 1px auto 1px 1px; width: 100%; max-width: calc(100% - 2px); background: #c0303e; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); transition: width .25s steps(5); }
+.bb-bar.boss s { background: #d0283c; }
+.bb-bar.ngai s { background: #c8382a; }
+html.thap .bb-hang { font-size: 13px; gap: 5px; } html.thap .bb-q { gap: 5px; } html.thap .bb-q .ico { width: 9px; height: 9px; } html.thap .bb-q b small { font-size: 10px; }
+html.thap .bb-bar { height: 5px; }
 html.phim .bang-bai { opacity: 0; }
 /* đang trận: bảng góc trên phải và ô chỉ số góc dưới trái nhường chỗ cho bảng trên bãi; tay bài lấy thêm bề ngang */
 html.bangbai .tc, html.bangbai .sums { display: none; }
@@ -484,8 +473,8 @@ html.bangbai.hep:not(.thap) .act { grid-column: 2; grid-row: 2; }
 <div id="app">
 <canvas id="cv" aria-label="Bãi chiến: bấm ô đá để đặt phé, bấm binh đoàn để xem phé của nó"></canvas>
 <!-- Bảng trên bãi (Founder 02/12 tối): máu trại / giáp trùm và chỉ số giặc nằm trên lều trại giặc (hoặc trên đầu trùm); Ngai, sát thương, giáp quân ta nằm trên Ngai. ui.js datBang() đặt chỗ mỗi khung. -->
-<div class="bang-bai giac" id="bbGiac" hidden><div class="bb-ten" id="bbTen"></div><div class="bb-bar" id="bbBarBox"><s id="bbBar"></s><em id="bbBarN"></em></div><div class="bb-hang"><span class="bb-sub" id="bbSub"></span><span class="bb-q" id="bbQ"></span></div></div>
-<div class="bang-bai ta" id="bbTa" hidden><div class="bb-bar ngai" id="btBarBox"><s id="btBar"></s><em id="btBarN"></em></div><div class="bb-hang"><span class="bb-q" id="btQ"></span></div></div>
+<div class="bang-bai giac" id="bbGiac" hidden><div class="bb-hang"><em class="bb-n" id="bbBarN"></em><span class="bb-q" id="bbQ"></span></div><div class="bb-bar" id="bbBarBox"><s id="bbBar"></s></div></div>
+<div class="bang-bai ta" id="bbTa" hidden><div class="bb-hang"><em class="bb-n" id="btBarN"></em><span class="bb-q" id="btQ"></span></div><div class="bb-bar ngai" id="btBarBox"><s id="btBar"></s></div></div>
 <div class="hud">
   <header class="top" id="top">
     <div class="tl">
@@ -2234,7 +2223,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     datHtml($('btQ'), '<span class="sat" title="Tổng sát thương quân ta"><img class="ico px" alt="" src="' + IMG.bieu_fight + '"><b>' + so(S.tq.sat, pv && pv.sat) + '</b></span><span class="giap" title="Tổng giáp quân ta">' + KHIEN + '<b>'
       + (S.tran && S.tq0 ? S.tq.giap + '<small>/</small>' + S.tq0.giap : so(S.tq.giap, pv && pv.giap)) + '</b></span>');
     const ng = Math.max(0, Math.round(V.ngai)), ngM = Math.max(ng, R.ngaiMax || ng || 1);
-    $('btBar').style.width = (100 * ng / ngM) + '%'; datHtml($('btBarN'), 'NGAI ' + ng + ' / ' + ngM);
+    $('btBar').style.width = (100 * ng / ngM) + '%'; datHtml($('btBarN'), String(ng));
   }
   const datHtml = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h; };   // chỉ ghi khi đổi (bảng trên bãi đặt lại chỗ mỗi khung)
   const KHIEN = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v6c0 3-3 5-6 6-3-1-6-3-6-6z" fill="#3c5a78" stroke="#050308" stroke-width="1.5"/><path d="M8 3.5v9M4 6h8" stroke="#9fc3e6" stroke-width="1.2"/></svg>';
@@ -2251,9 +2240,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       box.className = 'tc-bar' + (boss ? ' boss' : '');
       $('tcBar').style.width = (100 * h / V.thanh.max) + '%'; $('tcBarN').textContent = (boss ? 'GIÁP TRÙM ' : 'TRẠI GIẶC ') + h + ' / ' + V.thanh.max;
       $('tcSub').textContent = (boss ? 'Ra ' + (D.per + Math.floor((F.turn - 1) / 3)) + ' phé/lượt' : 'Đợt ' + (V.wave + 1) + ' / ' + D.waves.length) + (S.storm ? ' · mưa bão' : '');
-      datHtml($('bbTen'), $('tcTitle').innerHTML); $('bbBarBox').className = 'bb-bar' + (boss ? ' boss' : ''); $('bbBar').style.width = $('tcBar').style.width;
-      datHtml($('bbBarN'), (boss ? 'GIÁP TRÙM ' : 'TRẠI ') + h + ' / ' + V.thanh.max); datHtml($('bbSub'), boss ? 'Ra ' + (D.per + Math.floor((F.turn - 1) / 3)) + ' phé/lượt' : 'Đợt ' + (V.wave + 1) + '/' + D.waves.length);
-      $('bbGiac').classList.toggle('trum', boss);
+      $('bbBarBox').className = 'bb-bar' + (boss ? ' boss' : ''); $('bbBar').style.width = $('tcBar').style.width; datHtml($('bbBarN'), String(h));   // thanh máu trên bãi: chỉ số máu, tên trận và đợt xem khi chạm (xemBang)
     } else {
       const n = R.pos ? R.map.nodes[R.pos] : null, step = n ? (n.id === 'B' ? CFG.map.floors + 1 : n.f + 1) : 0, tot = CFG.map.floors + 1;
       $('tcTitle').textContent = 'Ải ' + (R.act + 1) + ' / ' + E.ACTS.length + ' · ' + A1.ten;
@@ -2264,36 +2251,62 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const bb = onField(); ROOT.classList.toggle('bangbai', bb); $('bbGiac').hidden = !bb; $('bbTa').hidden = !bb;
     renderStats();
   }
-  /* Đặt bảng trên bãi theo camera (mỗi khung vẽ): giặc trên nóc lều trại (trận trùm: trên đầu trùm), ta trên nóc Ngai.
-     Không tràn mép màn, không đè nhóm nút góc trên trái; lệch khỏi chỗ neo thì bỏ mũi nhọn. */
+  /* Đặt thanh máu trên bãi theo camera (mỗi khung vẽ): giữa, ngay trên đầu trùm / nóc lều trại giặc / nóc Ngai (Founder 02/12 khuya).
+     Không tràn mép màn, không đè nhóm nút góc trên trái, không xuống quá dòng gợi ý. Bề ngang thanh theo độ phóng camera. */
   function datBang() {
     if (!onField() || S.tt) return;
     const ins = BB.ins || insets(), tlR = BB.tl, sal = BB.sal || 0, sar = BB.sar || 0;   // đo sẵn trong fitCam (không đo lại mỗi khung)
-    const dat = (el, key, wx, wy, ben, tren) => {   // ben: đặt bên trái điểm neo (mũi nhọn chỉ sang phải), không thì đặt phía trên (mũi nhọn chỉ xuống)
-      let [ax, ay] = S.w2s(wx, wy); const w = el.offsetWidth, h = el.offsetHeight, x0 = sal + 4, x1 = AW() - sar - 4 - w, y1 = Math.min(AH() - ins.bottom, BB.day || 1e9) - h - 2;
-      let x, y, lech;
-      if (ben === 'phai' && ax + 9 <= x1) { x = Math.round(ax + 9); y = Math.max(4, Math.min(y1, Math.round(ay - h / 2))); lech = Math.abs(y + h / 2 - ay) > h / 2 - 6; }
-      else if (ben && ben !== 'phai' && ax - w - 9 >= x0) { x = Math.round(ax - w - 9); y = Math.max(4, Math.min(y1, Math.round(ay - h / 2))); lech = Math.abs(y + h / 2 - ay) > h / 2 - 6; }
-      else {
-        if (ben && tren) [ax, ay] = S.w2s(...tren);
-        ben = false; x = Math.max(x0, Math.min(x1, Math.round(ax - w / 2))); y = Math.max(4, Math.min(y1, Math.round(ay - h - 9)));
-        if (tlR && x < tlR.x + 4 && y < tlR.y + 4) y = tlR.y + 4;   // không đè nút công cụ góc trên trái
-        lech = Math.abs(x + w / 2 - ax) > w / 2 - 8 || Math.abs(y + h + 9 - ay) > 2;
-      }
-      const k = x + ',' + y + (lech ? 'l' : '') + (ben || '');
-      if (BB[key] !== k) { BB[key] = k; el.style.transform = 'translate(' + x + 'px,' + y + 'px)'; el.classList.toggle('lech', lech); el.classList.toggle('ben', !!ben && ben !== 'phai'); el.classList.toggle('ben-phai', ben === 'phai'); }
+    const bw = Math.round(Math.max(56, Math.min(128, 80 * cam.s / dpr)));
+    if (BB.bw !== bw) { BB.bw = bw; ROOT.style.setProperty('--bw', bw + 'px'); BB.g = BB.t = null; }
+    const dat = (el, key, wx, wy) => {
+      const [ax, ay] = S.w2s(wx, wy), w = el.offsetWidth, h = el.offsetHeight;
+      const x = Math.max(sal + 4, Math.min(AW() - sar - 4 - w, Math.round(ax - w / 2)));
+      let y = Math.max(4, Math.min(Math.min(AH() - ins.bottom, BB.day || 1e9) - h - 2, Math.round(ay - h - 3)));   // ins.top gồm cả hàng nút trên cùng: chỉ tránh nhóm nút bằng tlR bên dưới
+      if (tlR && x < tlR.x + 4 && y < tlR.y + 4) y = tlR.y + 4;   // không đè nút công cụ góc trên trái
+      const k = x + ',' + y;
+      if (BB[key] !== k) { BB[key] = k; BB[key + 'r'] = [x, y, w, h]; el.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
     };
-    const [gx, gy] = dinhGiac(), [nx, ny] = iso(...NGAI_UV), N = img.ngai;
-    if (V.thanh.kind === 'boss' && trumHinh()) {   // trận trùm: trùm đứng sát mép trên nên bảng đặt bên phải trùm; hẹp quá thì bên trái (đặt trên đầu sẽ đè lên trùm)
-      const [bx, by] = iso(...thanhUV()), el = $('bbGiac'), px = S.w2s(bx + 46, by)[0];
-      if (px + 9 + el.offsetWidth <= AW() - sar - 4) dat(el, 'g', bx + 46, by - 70, 'phai', [gx, gy]); else dat(el, 'g', bx - 46, by - 70, true, [gx, gy]);
+    dat($('bbGiac'), 'g', ...dinhGiac());
+    // Ngai: trên nóc là chỗ Lord đầu hàng đứng, nên thanh máu Ngai nằm sát bên trái Ngai, ngang nóc.
+    // Ngai sát mép trái (Thao Trường: camera chừa chỗ ô hướng dẫn) thì sang bên phải Ngai, dưới mép bàn đá (đặt trên nóc sẽ bị đẩy vào bàn đá)
+    const tEl = $('bbTa'), w = tEl.offsetWidth, h = tEl.offsetHeight, [lx, ly, rx] = trongNgai(), [ax, ay] = S.w2s(lx - 4, ly), bx = S.w2s(rx + 4, ly)[0];
+    const x = ax - w >= sal + 4 ? Math.round(ax - w) : Math.min(AW() - sar - 4 - w, Math.round(bx));
+    const y = Math.max(4, Math.min(Math.min(AH() - ins.bottom, BB.day || 1e9) - h - 2, Math.round(ay - h / 2))), k = x + ',' + y;
+    if (BB.t !== k) { BB.t = k; BB.tr = [x, y, w, h]; tEl.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+  }
+  function ngaiKhung() {   // khung có hình của Ngai (bỏ phần trong suốt), đo một lần
+    const N = img.ngai;
+    if (!N.khung) {
+      try { const c = document.createElement('canvas'); c.width = N.width; c.height = N.height; const g = c.getContext('2d'); g.drawImage(N, 0, 0); const d = g.getImageData(0, 0, N.width, N.height).data;
+        let t = N.height, l = N.width, b = 0, r = 0;
+        for (let y = 0; y < N.height; y++) for (let x = 0; x < N.width; x++) if (d[(y * N.width + x) * 4 + 3] > 40) { if (y < t) t = y; if (x < l) l = x; if (y > b) b = y; if (x > r) r = x; }
+        N.khung = { t, l, b, r }; } catch (e) { N.khung = { t: 0, l: 0, b: N.height, r: N.width }; }
     }
-    else dat($('bbGiac'), 'g', gx, gy);
-    // Ngai đứng ngay dưới mũi trái bàn đá: bảng đặt bên trái Ngai (đặt trên nóc sẽ che mũi bàn), chỗ hẹp thì lên nóc Ngai
-    // hết chỗ bên trái (Ngai sát mép, ví dụ khi đang tập Thao Trường camera chừa chỗ ô hướng dẫn): trước đây lên nóc Ngai và đè mũi trái bàn đá
-    const tEl = $('bbTa'), ty = ny + N.width / 4 - N.height * 0.55, tx = S.w2s(nx - N.width / 2 + 4, ty)[0];
-    if (tx - tEl.offsetWidth - 9 >= sal + 4) dat(tEl, 't', nx - N.width / 2 + 4, ty, true);
-    else dat(tEl, 't', nx, ny + 400, false);   // hết chỗ: bảng sát mép trái, hạ thấp nhất (đè lên chân Ngai, gần như không chạm bàn đá)
+    return N.khung;
+  }
+  function dinhNgai() {   // điểm thế giới ngay trên nóc Ngai
+    const [nx, ny] = iso(...NGAI_UV), N = img.ngai;
+    return [nx, ny + N.width / 4 - N.height + ngaiKhung().t];
+  }
+  function trongNgai() {   // mép trái Ngai, ngang khoảng một phần ba từ nóc xuống; kèm mép phải
+    const [nx, ny] = iso(...NGAI_UV), N = img.ngai, K = ngaiKhung(), y0 = ny + N.width / 4 - N.height;
+    return [nx - N.width / 2 + K.l, y0 + K.t + (K.b - K.t) * 0.33, nx - N.width / 2 + K.r];
+  }
+  function xemBang(x, y, px, py) {   // chạm thanh máu, lều trại / trùm, Ngai: dòng chữ giữa màn có tên trận, lượt, đợt (thanh máu trên bãi không còn ghi)
+    const [tx, ty] = iso(...thanhUV()), [, gy] = dinhGiac(), [nx, ny] = iso(...NGAI_UV), [, ndy] = dinhNgai(), F = R.F, D = F.def, boss = D.kind === 'boss';
+    const trong = (r) => r && px >= r[0] - 8 && px <= r[0] + r[2] + 8 && py >= r[1] - 8 && py <= r[1] + r[3] + 8;   // ô chạm nới 8 điểm quanh thanh
+    if (trong(BB.gr) || (Math.abs(x - tx) < 64 && y > gy - 20 && y < ty + 14)) {
+      const h = Math.max(0, Math.round(V.thanh.hp)), q = S.qg;
+      toast('<b>' + (boss ? 'Trùm · ' : D.elite ? 'Tinh nhuệ · ' : '') + esc(D.ten) + '</b> · lượt ' + V.turn + '<br>' + (boss ? 'Giáp trùm ' : 'Trại giặc ') + h + ' / ' + V.thanh.max + ' · '
+        + (boss ? 'ra ' + (D.per + Math.floor((F.turn - 1) / 3)) + ' phé mỗi lượt' : 'đợt ' + (V.wave + 1) + ' / ' + D.waves.length) + (q ? '<br>Giặc: sát thương ' + q.sat + ' · giáp ' + q.giap : ''), 3200);
+      sfx('click'); return true;
+    }
+    if (trong(BB.tr) || (Math.abs(x - nx) < 44 && y > ndy - 20 && y < ny + 20)) {
+      const ng = Math.max(0, Math.round(V.ngai)), t = S.tq;
+      toast('<b>Ngai</b> ' + ng + ' / ' + Math.max(ng, R.ngaiMax || ng) + (t ? '<br>Quân ta: sát thương ' + t.sat + ' · giáp ' + t.giap : ''), 2600);
+      sfx('click'); return true;
+    }
+    return false;
   }
   function dinhGiac() {   // điểm thế giới ngay trên nóc lều trại giặc / đầu trùm
     const [x, y] = iso(...thanhUV());
@@ -3252,7 +3265,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
      Ải 1: Đầu Lĩnh Giặc Cỏ vẽ mới bằng PixelLab (tools/v12_trum.py → trum_1.png): cao 121 điểm (lính khoảng 30), đúng mật độ điểm ảnh của lính, không phóng.
      Đứng giữa, đúng chỗ lều trại ở trận thường (THANH_UV). Bản 256 ở sườn phải đã thử, Founder không duyệt (02/12 tối: không đứng góc, không cần to vậy); hình 256 giữ trong art/_raw.
      Thở lặp, giơ dao ra lệnh mỗi khi ra quân, chớp sáng khi trúng đòn, bóng lớn dưới chân. Ải 2, 3 vẫn dùng hình nhân cũ (chờ thiết kế ải 2). */
-  const TRUM = { 0: { im: 'b8_trum_1', w: 128, day: 122, cao: 118, tho: 8, lenh: [8, 9, 10, 11, 11, 11, 10, 9, 8] } };
+  const TRUM = { 0: { im: 'b8_trum_1', w: 128, day: 122, cao: 124, tho: 8, lenh: [8, 9, 10, 11, 11, 11, 10, 9, 8] } };
   const trumHinh = () => onField() && V.thanh.kind === 'boss' && TRUM[R.act] && img[TRUM[R.act].im] ? TRUM[R.act] : null;
   const trumCao = () => { const T = trumHinh(); return T ? T.cao : 54; };
   function trumVe(x, y, khongBong) {
@@ -3991,7 +4004,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (!R) return;
     const [x, y] = toWorld(px, py), b = buffAt(x, y);
     if (b) { S.infoBuff = S.infoBuff === b ? null : b; renderInfo(); sfx('click'); return; }
-    if (!inFight() || S.busy) return;
+    if (!inFight() || S.busy) { if (onField() && V) xemBang(x, y, px, py); return; }
     const c = cellAt(x, y);
     if (S.sel.length && c >= 0) {
       const chk = E.canPlace(R, S.sel, c); if (!chk.ok) { toast(esc(chk.why)); return; }
@@ -4002,7 +4015,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const q = squadAt(x, y);
     if (q) { S.pick = { side: q.side, cell: q.cell }; sfx('click'); }
     else if (c >= 0 && live(V.ta[c])) { S.pick = { side: 'ta', cell: c }; sfx('click'); }
-    else S.pick = null;
+    else { S.pick = null; if (c < 0) xemBang(x, y, px, py); }
     renderAct();
   }
   const drag = { id: null, x: 0, y: 0, cx: 0, cy: 0, moved: false };
