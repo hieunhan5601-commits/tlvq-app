@@ -15,6 +15,11 @@
   --f-body: 'Be Vietnam Pro', system-ui, sans-serif;
   --cs: 1.5;
   --vw: calc(1 * var(--vw)); --vh: calc(1 * var(--vh));   /* 1% bề ngang, bề cao màn chơi; khi xoay ngang trên điện thoại JS đặt lại theo khung đã xoay */
+  /* Vùng an toàn (tai thỏ, thanh trạng thái, thanh vuốt). --e-*: theo máy (JS có thể đặt đè khi thử, ?vung=trên,phải,dưới,trái).
+     --sa*: theo màn chơi. Khi xoay (html.xoay, cầm dọc chơi ngang) mép trái màn chơi là mép TRÊN của máy, mép phải là mép dưới,
+     mép trên là mép phải, mép dưới là mép trái (Founder 02/12, ảnh iPhone: hộp Thao Trường bị thanh trạng thái che). */
+  --e-t: env(safe-area-inset-top, 0px); --e-r: env(safe-area-inset-right, 0px); --e-b: env(safe-area-inset-bottom, 0px); --e-l: env(safe-area-inset-left, 0px);
+  --sat: var(--e-t); --sar: var(--e-r); --sab: var(--e-b); --sal: var(--e-l);
   color-scheme: dark;
 }
 @media (min-height: 820px) and (min-width: 1100px) { :root { --cs: 1.9; } }
@@ -29,7 +34,7 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 .hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 .hud .top > *, .hud .info { pointer-events: auto; }
-.top { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: start; padding: max(8px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.top { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: start; padding: max(8px, var(--sat)) max(10px, var(--sar)) 0 max(10px, var(--sal)); pointer-events: none; }
 .tl { display: grid; gap: 6px; justify-self: start; justify-items: start; }
 .stats { display: flex; gap: 6px; }
 .stat { display: flex; align-items: center; gap: 6px; padding: 3px 9px 2px; font-family: var(--f-px); font-size: 22px; line-height: 1; background: rgba(14, 10, 20, .86); border: 2px solid var(--ink); box-shadow: inset 0 0 0 1px var(--stone-2); }
@@ -67,7 +72,7 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
 .tool:hover { color: var(--bone); }
 .tool.on { color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 
-.info { position: absolute; left: max(10px, env(safe-area-inset-left, 0px)); top: 96px; width: min(300px, calc(40 * var(--vw))); max-height: calc(100% - 300px); overflow: auto; padding: 9px 12px; font-size: 13px; color: var(--bone-2); }
+.info { position: absolute; left: max(10px, var(--sal)); top: 96px; width: min(300px, calc(40 * var(--vw))); max-height: calc(100% - 300px); overflow: auto; padding: 9px 12px; font-size: 13px; color: var(--bone-2); }
 .info h3 { margin: 0 0 4px; font: 22px/1 var(--f-px); color: var(--bone); }
 .info h4 { margin: 8px 0 2px; font-size: 13px; color: var(--gold); font-weight: 600; }
 .info p { margin: 4px 0; }
@@ -82,7 +87,7 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
 .muted { color: var(--bone-3); }
 .an-tag { font-family: var(--f-px); font-size: 16px; padding: 0 4px; border: 1px solid currentColor; }
 
-.bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 4px; padding: 26px max(12px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); pointer-events: none;
+.bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 4px; padding: 26px max(12px, var(--sar)) max(10px, var(--sab)) max(12px, var(--sal)); pointer-events: none;
   background: linear-gradient(180deg, rgba(8, 6, 12, 0), rgba(8, 6, 12, .62) 46%, rgba(8, 6, 12, .86)); }
 .bottom > * { pointer-events: auto; }
 .bottom.off, .bottom.off > *, .bottom.off .row3 > * { visibility: hidden; pointer-events: none; }
@@ -217,10 +222,12 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* Bản 9 · điện thoại luôn chơi ngang (Founder 01/12): cầm dọc thì xoay cả màn chơi 90°, xoay máy sang trái để chơi. */
 #app { position: fixed; inset: 0; overflow: hidden; }
+html.sb-ios:not(.xoay) #app { bottom: auto; height: var(--ah); }   /* app ngoài màn hình chính trên iPhone: chiều cao lấy theo màn thật (xem vpSize trong ui.js) */
+html.xoay { --sat: var(--e-r); --sar: var(--e-b); --sab: var(--e-l); --sal: var(--e-t); }
 html.xoay #app { inset: auto; left: 0; top: 0; width: var(--aw); height: var(--ah); transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
 /* Màn thấp (bề cao màn chơi < 520, tức điện thoại cầm ngang hoặc đã xoay): thanh trên một dòng, bài nhỏ lại, chừa chỗ cho bãi chiến. */
 html.thap { --cs: .8; }
-html.thap .top { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding-top: max(4px, env(safe-area-inset-top, 0px)); }
+html.thap .top { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding-top: max(4px, var(--sat)); }
 html.thap .tc { grid-column: auto; grid-row: auto; justify-self: center; min-width: 200px; max-width: calc(44 * var(--vw)); padding: 2px 8px 3px; }
 html.thap .tc-title { font-size: 16px; } html.thap .tc-sub { font-size: 13px; }
 html.thap .tc-bar { height: 9px; margin: 2px 0 1px; } html.thap .tc-bar em { font-size: 11px; line-height: 9px; }
@@ -229,8 +236,8 @@ html.thap .tool { font-size: 13px; padding: 1px 5px; }
 html.thap #bSpeed { display: inline-block; }
 html.thap .stat { font-size: 16px; padding: 1px 6px; }
 html.thap .decrees span { font-size: 13px; }
-html.thap .info { top: 52px; max-height: calc(100% - 150px); font-size: 12px; width: min(260px, calc(36 * var(--vw))); left: max(8px, env(safe-area-inset-left, 0px)); right: auto; }
-html.thap .bottom { gap: 2px; padding-top: 10px; padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
+html.thap .info { top: 52px; max-height: calc(100% - 150px); font-size: 12px; width: min(260px, calc(36 * var(--vw))); left: max(8px, var(--sal)); right: auto; }
+html.thap .bottom { gap: 2px; padding-top: 10px; padding-bottom: max(4px, var(--sab)); }
 html.thap .hint { font-size: 11px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
 html.thap .row3 { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
 html.thap .mid { grid-column: auto; grid-row: auto; justify-self: center; }
@@ -399,7 +406,7 @@ html.thap .tc-q { gap: 8px; } html.thap .tc-q span { font-size: 15px; } html.tha
 html.thap .tools { gap: 3px; }
 
 /* Thao Trường (Founder 02/12 sau đăng lần 10): hộp bài học góc trái, lá cần đánh và nút cần bấm nhấp nháy viền vàng */
-.thao { position: absolute; left: 10px; top: 92px; z-index: 7; width: min(340px, 40vw); padding: 9px 12px 8px; font-size: 13px; line-height: 1.38; }
+.thao { position: absolute; left: max(10px, var(--sal)); top: max(92px, calc(var(--sat) + 84px)); z-index: 7; width: min(340px, calc(40 * var(--vw))); padding: 9px 12px 8px; font-size: 13px; line-height: 1.38; }
 .thao small { display: block; font-size: 11px; color: var(--bone-2); letter-spacing: .03em; }
 .thao b { display: block; margin-top: 2px; font-size: 16px; color: var(--gold); }
 .thao p { margin: 5px 0 7px; }
@@ -409,8 +416,8 @@ html.thap .tools { gap: 3px; }
 .btn.thao-nut { animation: thaoNut 1s steps(2) infinite; }
 @keyframes thaoNhay { 50% { box-shadow: 0 0 0 3px rgba(232, 197, 71, .35), 0 0 4px 0 rgba(255, 210, 90, .2); } }
 @keyframes thaoNut { 50% { box-shadow: 0 0 0 3px var(--gold); } }
-html.hep .thao { top: 70px; width: min(300px, 46vw); font-size: 12px; }
-html.thap .thao { top: 46px; width: 44vw; font-size: 11px; padding: 5px 8px; line-height: 1.3; }
+html.hep .thao { top: max(70px, calc(var(--sat) + 62px)); width: min(300px, calc(46 * var(--vw))); font-size: 12px; }
+html.thap .thao { top: max(46px, calc(var(--sat) + 40px)); width: min(380px, calc(44 * var(--vw))); font-size: 11px; padding: 5px 8px; line-height: 1.3; }
 html.thap .thao b { font-size: 13px; }
 html.thap .thao p { margin: 3px 0 4px; }
 .thao-tong { margin: 6px 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.45; }
@@ -1949,7 +1956,22 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const ROOT = document.documentElement;
   const isPhone = () => Q.get('ngang') === '1' || (Q.get('ngang') !== '0' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600);
   const XOAY = () => ROOT.classList.contains('xoay');
-  const AW = () => XOAY() ? innerHeight : innerWidth, AH = () => XOAY() ? innerWidth : innerHeight;   // khổ màn chơi sau khi xoay
+  // Vùng an toàn theo máy (tai thỏ, thanh trạng thái, thanh vuốt), đọc env() qua một phần tử ẩn. CSS tự đổi cạnh khi xoay (html.xoay trong style.css).
+  // ?vung=trên,phải,dưới,trái (điểm) đặt đè để thử trên máy tính, ví dụ iPhone có Dynamic Island cầm dọc: ?vung=59,0,34,0
+  const VUNG = (Q.get('vung') || '').split(',').map(Number);
+  if (VUNG.length === 4 && VUNG.every((x) => x >= 0)) ['t', 'r', 'b', 'l'].forEach((k, i) => ROOT.style.setProperty('--e-' + k, VUNG[i] + 'px'));
+  const SAFE = document.createElement('i'); SAFE.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:var(--e-t)';
+  (document.body || ROOT).appendChild(SAFE);
+  /* Chiều cao thật của trang (Founder 02/12, ảnh iPhone 430×932 chơi bằng app ngoài màn hình chính): iOS chạy app ngoài màn hình chính với thanh trạng thái
+     trong suốt thì trang vẽ từ mép trên máy, nhưng innerHeight hụt đúng bằng thanh trạng thái (873 thay vì 932), nên màn chơi chừa dải đen 59 điểm ở đáy.
+     Gặp đúng dấu hiệu đó (navigator.standalone, máy dọc, phần hụt bằng vùng an toàn trên) thì lấy chiều cao màn thật. */
+  function vpH() {
+    const h = innerHeight;
+    if (!navigator.standalone || h <= innerWidth) { ROOT.classList.remove('sb-ios'); return h; }
+    const gap = screen.height - h, sat = parseFloat(getComputedStyle(SAFE).paddingTop) || 0, ok = gap > 0 && sat > 0 && Math.abs(gap - sat) <= 4;
+    ROOT.classList.toggle('sb-ios', ok); return ok ? screen.height : h;
+  }
+  const AW = () => XOAY() ? vpH() : innerWidth, AH = () => XOAY() ? innerWidth : vpH();   // khổ màn chơi sau khi xoay
   const local = (e) => XOAY() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];        // toạ độ chạm → toạ độ màn chơi
   function layoutMode() {
     ROOT.classList.toggle('xoay', isPhone() && innerHeight > innerWidth);
