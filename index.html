@@ -2618,7 +2618,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     S.lua[id] = age > 0.3 && age < life - 0.15 ? S.t - 5 / (m ? m.fps : 14) : S.t;
     sfx('lord', k || 0);
     const i = R ? R.buffs.indexOf(id) : -1; if (!nhan || i < 0) return;
-    const N = S.nhanLord[id], st = N && S.t - N.t < 0.55 ? N.n + 1 : 0; if (st > 1) return;
+    const N = S.nhanLord[id], st = N && S.t - N.t < 1.25 ? N.n + 1 : 0; if (st > 1) return;   // chữ trước của Lord này còn hiện (sống 1,25 giây) thì xếp lên trên; sửa 03/12: Heo Vàng '+2 vàng' từng đè lên '+20 lính'
     // chữ đứng bên trái Lord, canh phải: các Lord xếp chéo nên chữ cũng xếp bậc thang, không chồng nhau như khi đặt trên đầu (Lord đứng sát nhau)
     const z = chuMan(13); S.nhanLord[id] = { t: S.t, n: st }; const [x, y] = buffPos(i); float(x - 24, y - 24 - st * z, nhan, nhanMau(id), z, 1.25, 'right');
   }
