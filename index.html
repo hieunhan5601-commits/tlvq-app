@@ -964,6 +964,30 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const laneUnits = (B, lane) => { const out = []; for (let r = 0; r < ROWS; r++) { const u = B[r * LANES + lane]; if (alive(u)) out.push(u); } return out; };
   // Phé Tiến Lên để đè: cùng loại, cùng số lá. Thùng và Rác nhiều lá không phải phé Tiến Lên. Sảnh và Thùng Phá Sảnh cùng loại.
   function deKey(u) { const k = { single: 'l', pair: 'l', triple: 'l', quad: 'l', seq: 's', sflush: 's', dseq: 'd' }[u.kind]; return k ? k + u.cards.length : null; }
+  /* So hai phé cùng loại để đè (Founder 03/12 tối, sau sửa lần 9, chọn B): so lá cao nhất, bằng thì so lá cao nhì, rồi lá kế
+     (số trước, chất sau ♠ < ♣ < ♦ < ♥). Mỗi bên một bộ bài nên hai phé có thể trùng hệt: trùng hết thì KHÔNG AI ĐÈ, hai toán đánh nhau bằng Sức;
+     riêng toán ta có Lord góp (Lord bùng cho toán: cộng lính, hệ số, nhân Sức) hoặc có lá ấn (lá lấp lánh) thì ta đè ("mình thắng").
+     Trước đây chỉ so lá cao nhất và trùng thì giặc thắng (không ai chốt, do mã so số id lá). */
+  const laGiam = (u) => u.cards.map(base).sort((x, y) => y - x);
+  function soLa(a, b) { const x = laGiam(a), y = laGiam(b); for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; }
+  function lordGopIds(R, u, Fm, C) {   // các Lord góp cho toán ta, cùng bộ với Lord bùng lúc đặt (ui.js lordGop)
+    const ids = [], put = (b) => { if (b && !ids.includes(b)) ids.push(b); };
+    if (!R || u.side !== 'ta') return ids;
+    for (const p of linhParts(R, u.cards, 'ta')) for (const q of p.plus) put(q.b);
+    for (const q of multParts(R, u, Fm).P) put(q.b);
+    for (const q of factorOf(R, u, Fm, C).P) put(q.b);
+    return ids;
+  }
+  function uuThe(R, u, Fm, C) {   // toán ta phá hoà khi trùng hệt: { k: 'lord', b } hoặc { k: 'an' }; giặc không có
+    if (!R || u.side !== 'ta') return null;
+    const L = lordGopIds(R, u, Fm, C); if (L.length) return { k: 'lord', b: L[0] };
+    return allCards(u).some((c) => anOf(R, c)) ? { k: 'an' } : null;
+  }
+  function soDe(R, a, b, FM, C) {   // { v > 0: a đè b, v < 0: b đè a, v = 0: không ai đè; uu: phá hoà nhờ gì }
+    const v = soLa(a, b); if (v) return { v };
+    const ua = uuThe(R, a, FM && FM[a.side], C), ub = uuThe(R, b, FM && FM[b.side], C);
+    return ua && !ub ? { v: 1, uu: ua } : ub && !ua ? { v: -1, uu: ub } : { v: 0 };
+  }
   /* Chặt: luật "hàng" của Tiến Lên miền Nam (Founder 02/12 sau đăng lần 10: "phe ta có Tứ Quý nhưng vẫn không đè được phe địch").
      Chỉ toán đánh một lần vào một ô (không nằm trong thế dàn binh) mới chặt. Bị chặt là diệt ngay.
      - Ba Đôi Thông: chặt Heo lẻ.
@@ -984,7 +1008,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (g.type !== 'dt' || !g.cells.some((c) => alive(B[c]))) return false;
     const n = g.cells.length;
     if (a.kind === 'quad') return n === 3;
-    if (dtPairs(a) >= 4) return n === 3 || (n === 4 && byCard(topOf(a), topOfCells(B, g.cells)) > 0);
+    if (dtPairs(a) >= 4) return n === 3 || (n === 4 && base(topOf(a)) > base(topOfCells(B, g.cells)));
     return false;
   }
   // Sám Thông dàn binh phá thủ (Founder 02/12, đề xuất chờ duyệt): đòn của toán trong thế Sám Thông bỏ qua hệ số đỡ của toán bị đánh (Ấn Sắt vẫn tính).
@@ -1006,7 +1030,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   // Bước 1: đè và chặt, từng làn. Toán dàn binh không đè, không bị đè (nhưng thế Đôi Thông vẫn bị hàng chặt, xem chatThe).
   // Đè: cùng phé thì toán MẠNH NHẤT mỗi bên gặp nhau trước (Founder 02/12 sau đăng lần 10; trước là ghép từ hàng đầu vào, toán nhỏ đứng trước bị ghép mất, toán lớn đứng sau không đè được).
   function deStep(C, FM) {
-    const strong = (a, b) => byCard(topOf(b), topOf(a)), doneG = new Set();
+    const strong = (a, b) => soLa(b, a), doneG = new Set();
     for (let lane = 0; lane < LANES; lane++) {
       const pool = (side) => laneUnits(C[side], lane).filter((u) => !FM[side].inF[u.cell]);
       const T = pool('ta'), G = pool('giac'), used = new Set(), keys = [];
@@ -1015,7 +1039,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
         const a = T.filter((x) => deKey(x) === k).sort(strong), b = G.filter((x) => deKey(x) === k).sort(strong);
         for (let i = 0; i < Math.min(a.length, b.length); i++) {
           const t = a[i], g = b[i]; used.add(t); used.add(g);
-          const tw = byCard(topOf(t), topOf(g)) > 0; deWin(C, tw ? t : g, tw ? g : t, false, lane);
+          const r = soDe(C.R, t, g, FM, C);
+          if (r.v) deWin(C, r.v > 0 ? t : g, r.v > 0 ? g : t, false, lane, null, r.uu);
+          else if (C.ev) C.ev({ t: 'hoa', lane, w: { side: t.side, cell: t.cell, id: t.id, kind: t.kind }, l: { side: g.side, cell: g.cell, id: g.id, kind: g.kind }, wn: pheName(t.cards), ln: pheName(g.cards) });   // trùng hệt: không ai đè
         }
       }
       for (const [A, Bs, side] of [[T, G, 'ta'], [G, T, 'giac']]) for (const a of A.slice().sort(strong)) {
@@ -1033,8 +1059,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       }
     }
   }
-  function deWin(C, w, l, isChat, lane, g) {
-    const e = { t: 'de', lane, chat: isChat, the: g ? groupName(g) : null, w: { side: w.side, cell: w.cell, id: w.id, kind: w.kind }, l: { side: l.side, cell: l.cell, id: l.id, kind: l.kind, linh: linhOf(l) },
+  function deWin(C, w, l, isChat, lane, g, uu) {
+    const e = { t: 'de', lane, chat: isChat, the: g ? groupName(g) : null, uu: uu || null, w: { side: w.side, cell: w.cell, id: w.id, kind: w.kind }, l: { side: l.side, cell: l.cell, id: l.id, kind: l.kind, linh: linhOf(l) },
       wn: pheName(w.cards), ln: pheName(l.cards) };
     l.hp = 0; C.daDe.add(w.id);
     if (w.side === 'ta') { C.de = (C.de || 0) + 1; if (isChat) C.chat = (C.chat || 0) + 1; }
@@ -1147,15 +1173,15 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     return { sat, giap, linh };
   }
   function tongNow(R) { const F = R.F; if (CFG.luat.tongKet !== 'cuoi') return true; return F.def.kind === 'boss' ? F.turn % CFG.bossTong === 0 : wavesLeft(R) <= 0; }
-  // Dự báo kết lượt: chạy giao tranh trên bản sao, không đụng trạng thái thật. fc.de: các cặp đè, chặt sẽ xảy ra.
+  // Dự báo kết lượt: chạy giao tranh trên bản sao, không đụng trạng thái thật. fc.de: các cặp đè, chặt sẽ xảy ra; fc.hoa: các cặp trùng hệt, không ai đè.
   function forecast(R, ta, giac) {
-    const F = R.F, de = [], C = { R, F, ta: cloneB(ta || F.ta), giac: cloneB(giac || F.giac), ngai: { hp: R.ngai }, thanh: F.thanh ? { hp: F.thanh.hp } : null,
-      ev: (e) => { if (e.t === 'de') de.push(e); }, cleanNow: has(R, 'clean_hand') && F.hand.length === 0, tong: tongNow(R) };
+    const F = R.F, de = [], hoa = [], C = { R, F, ta: cloneB(ta || F.ta), giac: cloneB(giac || F.giac), ngai: { hp: R.ngai }, thanh: F.thanh ? { hp: F.thanh.hp } : null,
+      ev: (e) => { if (e.t === 'de') de.push(e); else if (e.t === 'hoa') hoa.push(e); }, cleanNow: has(R, 'clean_hand') && F.hand.length === 0, tong: tongNow(R) };
     const ta0 = boardSuc(R, C.ta), g0 = boardSuc(R, C.giac);
     combatCore(C);
     const ta1 = boardSuc(R, C.ta), g1 = boardSuc(R, C.giac);
     return { ngai: R.ngai - Math.max(0, C.ngai.hp),   // âm khi Phượng Huyết hồi máu Ngai: máy tự chơi cũng tính giá trị hồi máu
-       thanh: F.thanh ? F.thanh.hp - Math.max(0, C.thanh.hp) : 0, taLost: ta0 - ta1, giacLost: g0 - g1, taAfter: ta1, giacAfter: g1, de,
+       thanh: F.thanh ? F.thanh.hp - Math.max(0, C.thanh.hp) : 0, taLost: ta0 - ta1, giacLost: g0 - g1, taAfter: ta1, giacAfter: g1, de, hoa,
       taDead: C.ta.filter((u) => u && !alive(u)).length, giacDead: C.giac.filter((u) => u && !alive(u)).length, giacLeft: C.giac.filter(alive).length, thanhLeft: C.thanh ? C.thanh.hp : null };
   }
 
@@ -1879,7 +1905,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     canPlace, preview, place, hypo, discardCards, endTurn, removeDead, has, buffSlots, priceOf, sellValue, sellBuff, addCard,
     takeRewardCard, takeRewardBuff, finishReward, buyBuff, buyCard, buyDecree, reroll, removeCard, leaveShop, restHeal, restStamp, eventOf, eventChoose,
     enumerateBo, bestPlay, botActions, botTurn, botPickNode, botShop, botReward, botRest, botEvent, playAuto, deepAssign, CAN8, CAN13,
-    THAO, startThao, skipThao, thaoDeck, RONG, chatThe, isHeo, dtPairs, giacBien };
+    THAO, startThao, skipThao, thaoDeck, RONG, chatThe, isHeo, dtPairs, giacBien, soLa, soDe, uuThe, lordGopIds };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TLVQ8 = API;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -2563,7 +2589,27 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (p.newGroups.length) h += ' · ghép <b>' + esc(E.groupName(p.newGroups[0])) + '</b>';
     if (!p.bu && p.u.bien) h += ' · <b>biến thành ' + esc(bhTen(p.u)) + '</b>';
     if (de) h += de.w.side === 'ta' ? ' · <b>' + (de.chat ? 'CHẶT' : 'ĐÈ') + '</b> ' + esc(de.ln) + ' của giặc' : ' · <span class="bad">bị ' + esc(de.wn) + ' ' + (de.chat ? 'chặt' : 'đè') + '</span>';
+    if (de && de.uu) h += ' (trùng lá, ' + (de.uu.k === 'lord' ? 'Lord ' + esc(E.BUFFS[de.uu.b].ten) : 'lá ấn') + ' phá hoà)';
+    const hoa = !de && (p.fc1.hoa || []).find((e) => (e.w.side === 'ta' && e.w.cell === S.hover) || (e.l.side === 'ta' && e.l.cell === S.hover));
+    if (hoa) h += ' · <b>hoà</b> ' + esc(hoa.w.side === 'ta' ? hoa.ln : hoa.wn) + ' của giặc (trùng lá, không ai đè)';
     return h + ' · ' + roleWord(u, F1) + ' · Sức <b>' + p.suc + '</b>';
+  }
+  /* Founder 03/12 tối: đánh 3-3 4-4 5-5 6-6 A-A 2-2 tưởng 6 đôi thông, trò tính Rác ×1 mà chỉ báo bằng dòng nhỏ lúc chạm ô.
+     Chọn bộ trông như Đôi Thông (toàn đôi) hoặc Sảnh (số khác nhau, liền) mà thành Rác thì nhắc ngay vì sao, và phần tách ra được. */
+  const SO_TEN = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
+  function racNhac(sel) {
+    const n = sel.length, a = n >= 3 ? E.analyze(sel) : null; if (!a || a.type !== 'trash') return '';
+    const dem = {}; for (const c of sel) { const s = (c & 63) >> 2; dem[s] = (dem[s] || 0) + 1; }
+    const ds = Object.keys(dem).map(Number).sort((x, y) => x - y), heo = !!dem[12], lien = ds.every((s, i) => !i || s === ds[i - 1] + 1);
+    if (n >= 6 && n % 2 === 0 && ds.every((s) => dem[s] === 2)) {
+      let best = null, lo = -1;   // dải đôi liền số dài nhất (không có Heo) tách ra được
+      for (let i = 0; i < ds.length; i++) { if (ds[i] === 12) break; if (!i || ds[i] !== ds[i - 1] + 1) lo = ds[i]; const L = ds[i] - lo + 1; if (!best || L > best.L) best = { lo, hi: ds[i], L }; }
+      const why = [!lien ? 'các đôi phải liền số' : '', heo ? 'Heo (2) không vào thông' : ''].filter(Boolean).join(', ');
+      const tach = best && best.L >= 3 ? '<br>Tách riêng ' + SO_TEN[best.lo] + '–' + SO_TEN[best.hi] + ' là ' + (best.L >= 5 ? 'Năm Đôi Thông: tới trắng' : ['', '', '', 'Ba', 'Bốn'][best.L] + ' Đôi Thông') : '';
+      return '<b>Rác ×1</b>, không phải Đôi Thông: ' + why + (n === 12 ? '<br>6 đôi không liền số không tới trắng' : '') + tach;
+    }
+    if (ds.length === n && heo && lien) return '<b>Rác ×1</b>, không phải Sảnh: Heo (2) không vào sảnh';
+    return '';
   }
   const xemQuan = () => { const u = S.pick && V && V[S.pick.side][S.pick.cell]; if (u) toast(unitLine(u, V.fm[u.side]), 3200); };
   function renderAct() {
@@ -2572,6 +2618,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const tt1 = S.sel.length >= 4 && !S.busy ? E.toiTrangMotO(S.sel) : null, ttK = tt1 ? S.sel.slice().sort((a, b) => a - b).join() : '';
     if (tt1 && S.ttNhac !== ttK) toast('<b>TỚI TRẮNG · ' + esc(tt1.ten) + '</b><br>đánh một lần vào một ô đá trống là thắng ngay trận', 2800);
     S.ttNhac = ttK;
+    const rn = !tt1 && !S.busy ? racNhac(S.sel) : '', rK = rn ? S.sel.slice().sort((a, b) => a - b).join() : '';
+    if (rn && S.racNhac !== rK) toast(rn, 3600);
+    S.racNhac = rK;
     $('btnEnd').classList.toggle('nhac', !S.busy && !F.over && F.plays <= 0 && !thaoBuoc());
     $('btnDoi').disabled = S.busy || F.over || !S.sel.length || F.discards <= 0;
     $('btnDoi').textContent = 'Đổi' + (S.sel.length ? ' ' + S.sel.length + ' lá' : '');
@@ -3440,14 +3489,19 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       dur,
       tick(s) {
         for (const a of A) {
-          if (!a.go && s >= a.t) { a.go = true; if (a.w && a.l) { engage(a.w, a.l, null, false); brawl(a.w, S.t + 1.3); brawl(a.l, S.t + 1.1); } if (a.w && a.w.bien) { bhSwing(a.w, HIT); camOn(a.l ? anchor(a.l) : giacUV(a.e.l.cell), 1.1, 1.4); } }
+          if (!a.go && s >= a.t) { a.go = true; if (a.w && a.l) { engage(a.w, a.l, null, false); brawl(a.w, S.t + 1.3); brawl(a.l, S.t + 1.1); } if (a.w && a.w.bien && a.e.t !== 'hoa') { bhSwing(a.w, HIT); camOn(a.l ? anchor(a.l) : giacUV(a.e.l.cell), 1.1, 1.4); } }
           if (!a.hit && s >= a.t + HIT) {
             a.hit = true;
             const [x, y] = a.l ? iso(...anchor(a.l)) : iso(...giacUV(a.e.l.cell));
+            if (a.e.t === 'hoa') {   // trùng hệt (luật đè 03/12 tối): chạm nhau rồi lui, không ai bị diệt
+              sfx('clash'); float(x, y - 84, 'HOÀ', HOA_MAU, 26, 1.6); float(x, y - 62, a.e.wn + ' = ' + a.e.ln + ' · không ai đè', '#efe6cf', 12, 1.6);
+              continue;
+            }
+            const uu = a.e.uu; if (uu && uu.k === 'lord') bung(uu.b, 'Phá hoà');   // trùng hệt mà ta thắng nhờ Lord góp hoặc lá ấn
             if (!(a.w && a.w.bien)) { vfx('l_va_dap', x, y + 2); vfx(a.e.w.side === 'giac' ? 'pfx_de_g' : 'pfx_de', x, y - 4, { lay: 'top' }); } sfx('clash'); sfx('boom'); S.shake = 3;   // hình biến chặt/đè: chỉ dùng hiệu ứng riêng của hình (BH_HITFX); toán thường: bụi đất văng (l_va_dap) + sao nổ pixelfx (vàng khi ta đè, đỏ khi giặc đè: hiệu ứng công)
             if (a.w && a.w.bien) { const fx = BH_HITFX[bhKey(a.w)], mt = fx === 'mua_ten' && FXM.mua_ten; if (fx) fxAt(fx, a.l ? anchor(a.l) : giacUV(a.e.l.cell), mt ? { t0: S.t - (mt.hit || 11) / mt.fps, fl: false } : null); S.shake = 7; S.hs = Math.max(S.hs, 0.05); }
             float(x, y - 84, a.e.chat ? (a.e.the ? 'CHẶT THẾ!' : 'CHẶT!') : 'ĐÈ!', a.e.w.side === 'giac' ? '#ff8a7a' : '#e8c547', 26, 1.6);   // giặc đè, chặt quân ta: chữ đỏ
-            float(x, y - 62, a.e.wn + (a.e.the ? ' chặt ' + a.e.the : ' > ' + a.e.ln), '#efe6cf', 12, 1.6);
+            float(x, y - 62, a.e.wn + (a.e.the ? ' chặt ' + a.e.the : (uu ? ' = ' : ' > ') + a.e.ln) + (uu ? ' · ' + (uu.k === 'lord' ? E.BUFFS[uu.b].ten : 'lá ấn') + ' phá hoà' : ''), '#efe6cf', 12, 1.6);
             if (a.l) setHp(a.l, 0, { t0: 0.02, span: 0.75, gib: a.e.chat || (a.w && heavyOn(a.w.kind, a.l)), by: a.w, melee: true });
             refresh(); renderStats();
           }
@@ -3547,11 +3601,11 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   }
   function buildSteps(evs) {
     const cd = evs.filter((e) => e.t === 'chemdau'), troi = evs.filter((e) => e.t === 'troi'), khien = evs.filter((e) => e.t === 'khien');
-    const steps = [], de = evs.filter((e) => e.t === 'de'), atk = evs.filter((e) => e.t === 'atk'), no = evs.filter((e) => e.t === 'no'), vang = evs.filter((e) => e.t === 'vang');
+    const steps = [], de = evs.filter((e) => e.t === 'de'), hoa = evs.filter((e) => e.t === 'hoa'), atk = evs.filter((e) => e.t === 'atk'), no = evs.filter((e) => e.t === 'no'), vang = evs.filter((e) => e.t === 'vang');
     S.deWin = new Set(de.filter((e) => e.w.side === 'ta').map((e) => e.w.id));   // Cờ Đè: toán ta vừa đè hay chặt mà vẫn ra đòn
-    if (de.length || atk.length) steps.push(rallyStep(de, atk));
+    if (de.length || hoa.length || atk.length) steps.push(rallyStep(de.concat(hoa), atk));
     if (cd.length) steps.push(chemDauStep(cd));
-    if (de.length) steps.push(deStepAnim(de));
+    if (de.length || hoa.length) steps.push(deStepAnim(de.concat(hoa)));
     if (troi.length || khien.length) steps.push(bienPreStep(troi, khien));
     if (atk.length || no.length || vang.length) steps.push(battleStep(atk, no, vang));
     const se = evs.find((e) => e.t === 'sautran');
@@ -3760,16 +3814,17 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const o = {}; NHO.sk = kk; NHO.sV = V; NHO.sm = o;
     const cs = S.sel.slice().sort(E.byCard), a = E.analyze(cs); if (!a) return o;
     const sp = { side: 'ta', cards: cs, kind: a.type, cell: -1, hp: 1 }, k = E.deKey(sp), Fm = V.fm.giac;
-    const put = (c, t, win) => { if (!o[c]) o[c] = { t, win, col: win ? '#e8c547' : '#ff5a4a', sel: true }; };   // t chỉ để đọc khi kiểm; trên bãi chỉ vẽ viền (chữ làm nhãn cao gấp đôi, chồng nhau)
+    const put = (c, t, win) => { if (!o[c]) o[c] = { t, win, col: win === true ? '#e8c547' : win === false ? '#ff5a4a' : HOA_MAU, sel: true }; };   // win null: trùng hệt, không ai đè   // t chỉ để đọc khi kiểm; trên bãi chỉ vẽ viền (chữ làm nhãn cao gấp đôi, chồng nhau)
     for (const g of Fm.groups) if (E.chatThe(sp, g, V.giac)) for (const c of g.cells) put(c, 'CHẶT ĐƯỢC', true);
     for (const u of V.giac) {
       if (!live(u) || Fm.inF[u.cell]) continue;
-      if (k && E.deKey(u) === k) { const w = E.byCard(E.topOf(sp), E.topOf(u)) > 0; put(u.cell, w ? 'ĐÈ ĐƯỢC' : 'BỊ ĐÈ', w); }
+      if (k && E.deKey(u) === k) { const r = E.soDe(R, sp, u, V.fm, null); put(u.cell, r.v > 0 ? 'ĐÈ ĐƯỢC' : r.v < 0 ? 'BỊ ĐÈ' : 'HOÀ', r.v > 0 ? true : r.v < 0 ? false : null); }   // luật đè 03/12 tối: so từng lá, trùng hệt thì Lord góp hoặc lá ấn phá hoà
       else if (E.chatDuoc(R, sp, u)) put(u.cell, 'CHẶT ĐƯỢC', true);
       else if (E.chatDuoc(R, u, sp)) put(u.cell, 'BỊ CHẶT', false);
     }
     return o;
   }
+  const HOA_MAU = '#b9b4a8';   // trùng hệt, không ai đè: xám, khác vàng (ta đè) và đỏ (giặc đè)
   const NHAN_DU = Q.get('nhan') === 'du';   // ?nhan=du: hiện đủ phé mọi binh đoàn giặc như trước 02/12 lần 3
   function fanCards(cards, cx, by, alpha) {
     const n = cards.length, step = 18, x0 = cx - ((n - 1) * step + 52) / 2;
@@ -3796,6 +3851,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
         const mine = (e.w.side === 'ta' && e.w.cell === S.hover) || (e.l.side === 'ta' && e.l.cell === S.hover); if (!mine) continue;
         const g = e.w.side === 'giac' ? e.w : e.l, win = e.w.side === 'ta';
         mark[g.cell] = { t: win ? (e.chat ? 'CHẶT' : 'ĐÈ') : 'THUA', col: win ? '#e8c547' : '#ff5a4a' };   // không dùng chữ Ị: phông VT323 thiếu, vẽ thành I_
+      }
+      for (const e of S.pv.fc1.hoa || []) {   // trùng hệt, không ai đè
+        if ((e.w.side === 'ta' && e.w.cell === S.hover) || (e.l.side === 'ta' && e.l.cell === S.hover)) mark[(e.w.side === 'giac' ? e.w : e.l).cell] = { t: 'HOÀ', col: HOA_MAU };
       }
     }
     if (S.tt) return;   // cảnh tới trắng: không hiện số bài
@@ -4556,7 +4614,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       '<li><b>Sám Thông dàn binh</b> <i>(đang thử)</i>: từ 3 ô Sám liền nhau, số nối liền <b>đúng thứ tự</b>. Công, +' + CFG.the.sam + ' hệ số (đủ 4 ô +' + CFG.the.sam4 + '), <b>phá thủ</b>: đòn bỏ qua hệ số đỡ của toán bị đánh (Ấn Sắt vẫn tính). Không tính vào tổng giáp. Trên bàn thành <b>Sàng Nỏ</b>.</li>' +
       '<li>Toán dàn binh <b>không đè và không bị đè</b>, nhưng thế Đôi Thông vẫn bị <b>chặt</b> (xem dưới). Công trình vẫn sinh quân đứng trước.</li>' +
       '<li><b>Giặc cũng dàn binh</b>: đặt phé nối dài thế của mình; từ ải 2 có đợt mở bằng thế dựng sẵn (Đôi Thông, dải Sảnh, ải 3 có cả Sám Thông). Thế của giặc mạnh như của ta.</li></ul>' +
-      '<p><b>Kết lượt.</b> Bước 1, <b>đè</b> theo Tiến Lên: cùng làn, cùng phé, cùng số lá thì so lá cao nhất (rồi chất ♠ < ♣ < ♦ < ♥); toán nhỏ bị diệt ngay, toán đè không mất lính và hiệp đó không đánh thêm. Trong một làn, <b>toán mạnh nhất mỗi bên gặp nhau trước</b>, rồi tới toán mạnh nhì: toán lớn đứng sau không bị toán nhỏ đứng trước giành mất lượt đè.</p>' +
+      '<p><b>Kết lượt.</b> Bước 1, <b>đè</b> theo Tiến Lên: cùng làn, cùng phé, cùng số lá thì so lá cao nhất, bằng thì so lá cao nhì, rồi lá kế (số trước, chất sau ♠ < ♣ < ♦ < ♥); toán nhỏ bị diệt ngay, toán đè không mất lính và hiệp đó không đánh thêm. Mỗi bên một bộ bài nên hai phé có thể <b>trùng hệt</b>: khi đó <b>không ai đè</b> (chữ HOÀ), hai toán đánh nhau bằng Sức; riêng toán ta có <b>Lord góp</b> (Lord bùng cho toán: cộng lính, hệ số, nhân Sức) hoặc có <b>lá ấn</b> (lá lấp lánh) thì <b>ta đè</b>. Trong một làn, <b>toán mạnh nhất mỗi bên gặp nhau trước</b>, rồi tới toán mạnh nhì: toán lớn đứng sau không bị toán nhỏ đứng trước giành mất lượt đè.</p>' +
       '<table><tr><th>Hàng chặt</th><th>Chặt được</th></tr><tr><td>Ba Đôi Thông (một ô)</td><td>Heo lẻ</td></tr><tr><td>Tứ Quý</td><td>Heo lẻ, Đôi Heo, Ba Đôi Thông, <b>cả thế Đôi Thông dàn binh 3 ô</b></td></tr>' +
       '<tr><td>Bốn Đôi Thông trở lên (một ô)</td><td>Heo lẻ, Đôi Heo, Ba Đôi Thông, Tứ Quý, thế 3 ô, thế 4 ô có lá cao nhất nhỏ hơn</td></tr><tr><td>Khổng Tướng (Tứ Quý biến hình)</td><td>mọi thứ chặt được trong làn</td></tr></table>' +
       '<p>Bước 2, <b>tổng kết bằng Sức</b>: toán Công đánh bằng đúng Sức, hàng đầu đỡ trước; toán Thủ không đánh, 1 Sức đỡ 2 đòn. Đòn dư dạt sang làn gần nhất còn quân; hết sạch quân thì vào thành.</p>' +
