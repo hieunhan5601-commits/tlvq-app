@@ -2945,7 +2945,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     return giao;
   }
   function mapPicture(G, past, cur) {
-    const key = [R.act, G.vert, R.path.join(','), cur].join('|'); if (mapCache[key]) return mapCache[key];
+    const key = [R.seed, R.act, G.vert, G.W, G.H, R.path.join(','), cur].join('|'); if (mapCache[key]) return mapCache[key];   // khoá có hạt giống chuyến: chuyến mới không dùng lại ảnh bản đồ chuyến cũ (Founder 03/12 khuya, tools/thu_ban_do_moi.cjs)
     const c = document.createElement('canvas'); c.width = G.W; c.height = G.H;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const r = rng(900 + R.act * 13);
@@ -3247,7 +3247,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   /* ---------- trận ---------- */
   function newRun(seed, thaoLai) {
     const thao = thaoLai || (!thaoXong() && !Q.has('seed') && !Q.has('auto') && !Q.has('ai') && !S.auto);   // Thao Trường: chuyến đầu tiên (hoặc chơi lại từ Luật); ?seed, ?auto, ?ai bỏ qua
-    R = E.newRun(seed || ((Math.random() * 4294967295) >>> 0), { thao }); V = null;
+    R = E.newRun(seed || ((Math.random() * 4294967295) >>> 0), { thao }); V = null; for (const k in mapCache) delete mapCache[k];
     if (Q.get('ai') === '2' && !thaoLai) { R.act = 1; R.map = E.genMap(R, 1); R.gold += 15; }   // ?ai=2: vào thẳng ải 2 để thử (bộ bài đầu chuyến, thêm 15 vàng) S.sel = []; S.pick = null; S.infoBuff = null; S.steps = []; S.step = null; S.busy = false; S.goldShown = null; S.pv = null; S.tran = false; S.thao = null;
     renderAll(); thaoShow();
     if (R.phase === 'thao') openThaoIntro(); else openStartLord();
