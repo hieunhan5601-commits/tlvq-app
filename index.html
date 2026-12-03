@@ -2634,7 +2634,29 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (ds.length === n && heo && lien) return '<b>Rác ×1</b>, không phải Sảnh: Heo (2) không vào sảnh';
     return '';
   }
-  const xemQuan = () => { const u = S.pick && V && V[S.pick.side][S.pick.cell]; if (u) toast(unitLine(u, V.fm[u.side]), 3200); };
+  const xemQuan = () => { const u = S.pick && V && V[S.pick.side][S.pick.cell]; if (!u) return; if (u.side === 'ta' && D_KHOA) { S.ve = true; return; } toast(unitLine(u, V.fm[u.side]), 3200); };   // toán ta: một dòng trên nhãn (taChu), không khung
+  /* Founder 03/12 tối (ảnh khung "Sảnh Nhỏ 7–9 → làn 4, hàng đầu · ĐÈ … Chạm lại ô này để đánh ra"): "vẫn còn hiện thông báo này lên rất rối mắt và choán chỗ".
+     Chạm ô lần đầu (đang chọn bài) không bật khung nữa: trên ô hiện nhãn phé sắp đặt (viền vàng đứt) và một dòng ngắn: kết quả · vai · Sức.
+     Chữ ĐÈ / CHẶT / THUA / HOÀ trên nhãn giặc liên quan vẫn như cũ. "CHẠM LẠI ĐỂ ĐÁNH" chỉ nhắc 3 lần đầu trên máy (tlvq_cham_lai). */
+  const vaiNgan = (u, Fm) => { const k = E.defOf(R, u, Fm), a = E.attacks(u, Fm); return a && k > 1 ? 'CÔNG + ĐỠ ×' + k : a ? 'CÔNG' : 'THỦ ×' + k; };
+  let chamLai = 0; try { chamLai = +localStorage.getItem('tlvq_cham_lai') || 0; } catch (e) { }
+  function pvChu() {
+    const p = S.pv; if (!p || !p.ok || S.hover < 0) return null;
+    const u = p.u, c = S.hover, la = (e) => (e.w.side === 'ta' && e.w.cell === c) || (e.l.side === 'ta' && e.l.cell === c);
+    const de = (p.fc1.de || []).find(la), hoa = !de && (p.fc1.hoa || []).find(la), b = []; let col = '#e8c547';
+    if (p.bu) b.push('+' + (E.linhOf(u) - E.linhOf(R.F.ta[c])) + ' LÍNH');
+    if (p.newGroups.length) b.push('THÀNH ' + theNgan(p.newGroups[0]));
+    if (!p.bu && u.bien) b.push('BIẾN ' + bhTen(u).toUpperCase());
+    if (de) { const g = de.w.side === 'giac' ? de.w : de.l, gu = V.giac[g.cell], ten = gu ? phNgan(gu.cards) : ''; if (de.w.side === 'ta') b.push((de.chat ? 'CHẶT ' : 'ĐÈ ') + ten); else { b.push((de.chat ? 'BỊ CHẶT' : 'THUA') + (ten ? ' ' + ten : '')); col = '#ff5a4a'; } }
+    else if (hoa) b.push('HOÀ');
+    b.push(vaiNgan(u, p.Fm), 'SỨC ' + p.suc);
+    if (S.pvCham === c && chamLai < 3) b.push('CHẠM LẠI ĐỂ ĐÁNH');
+    return { t: b.join(' · '), col };
+  }
+  function taChu(u) {
+    const Fm = V.fm.ta, g = Fm.groups.find((x) => x.cells.includes(u.cell)), he = Math.round(E.multParts(R, u, Fm).m * E.factorOf(R, u, Fm, null).f * 100) / 100;
+    return { t: (g ? theNgan(g) + ' · ' : '') + vaiNgan(u, Fm) + ' · ' + E.linhOf(u) + ' LÍNH ×' + String(he).replace('.', ',') + ' = SỨC ' + E.sucOf(R, u, Fm, null) + (u.bien ? ' · ' + bhTen(u).toUpperCase() : ''), col: '#e8c547' };
+  }
   function renderAct() {
     const F = R.F; S.ve = true;
     $('count').innerHTML = 'Tay <b>' + F.plays + '</b>/' + E.playsMax(R) + ' · Đổi <b>' + F.discards + '</b>/' + E.discardsMax(R) + ' cả trận';
@@ -3864,9 +3886,10 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const D_KHOA = !DOC_TAT || docOn('khoa'), D_CHAM = !DOC_TAT || docOn('cham'), D_DAU = docOn('dau');   // Founder 03/12 tối "Đ1 Đ2 được": Đ1 + Đ2 mặc định; ?doc=tat về như cũ
   const KHOA_MAU = { single: ['LẺ', '#cfc6b4'], pair: ['ĐÔI', '#6cc3b0'], triple: ['SÁM', '#a98be0'], quad: ['TỨ QUÝ', '#e07aa8'], seq: ['SẢNH', '#e8a05a'], sflush: ['SẢNH', '#e8a05a'], dseq: ['ĐÔI THÔNG', '#9fd36a'] };   // không dùng vàng (đè được), đỏ (thua), xanh giáp
   // Founder 03/12 tối: nhãn gọn hơn, "SẢNH 8-10♦" thay vì "SẢNH 3 · 10♦": phé dải ghi số đầu dải, lá cao nhất là lá bài nhỏ đứng liền sau.
+  const theNgan = (g) => (g.type === 'dt' ? 'THẾ ĐÔI THÔNG ' : g.type === 'sam' ? 'THẾ SÁM THÔNG ' : 'DẢI SẢNH ') + SO_TEN[g.lo] + '-' + SO_TEN[g.hi];
   function khoaNhan(u) {   // Đ1: { t chữ, bg nền, fg chữ, cards lá hiện kèm khi gọn }
     const g = V.fm.giac.gOf[u.cell];
-    if (g) return { t: (g.type === 'dt' ? 'THẾ ĐÔI THÔNG ' : g.type === 'sam' ? 'THẾ SÁM THÔNG ' : 'DẢI SẢNH ') + SO_TEN[g.lo] + '-' + SO_TEN[g.hi], bg: '#2d2440', fg: '#d8c6f2', cards: [] };
+    if (g) return { t: theNgan(g), bg: '#2d2440', fg: '#d8c6f2', cards: [] };
     const m = KHOA_MAU[u.kind];
     if (!m) return { t: u.kind === 'flush' ? 'THÙNG' : 'RÁC ' + u.cards.length + ' LÁ', bg: '#3b3732', fg: '#a39c90', cards: [] };   // Thùng, Rác nhiều lá: không đè được, chỉ phá bằng Sức
     const dai = u.kind === 'seq' || u.kind === 'sflush' || u.kind === 'dseq', lo = Math.min(...u.cards.map(E.so));
@@ -3974,9 +3997,11 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const fsM = kq(Math.max(Math.round(20 * M.a * f), Math.round(12 * dpr0)));   // cỡ chữ ĐÈ / CHẶT trên nhãn
     const add = (cards, x, y, a, edge, m, kk) => { const bw = rowW(cards) * kk, h = (BGH + 2) * kk, sx = M.a * x + M.e, sy = M.d * y + M.f; rows.push({ cards, a, edge, m, k: kk, bw, w: bw, h, mt: m && !m.sel ? fsM + kk : 0, x: Math.round(sx - bw / 2), y: Math.round(sy - h), top: a === 1, cx: sx }); return rows[rows.length - 1]; };
     for (let c = 0; c < 16; c++) {
-      const u = V.ta[c]; if (!live(u)) continue;
+      const u = V.ta[c], pv = c === S.hover && S.pv && S.pv.ok && D_KHOA; if (!live(u) && !pv) continue;
       const [x, y] = iso(...cellUV(c)), yt = S.cellTop && S.cellTop[c] != null ? S.cellTop[c] : y - 60;
-      add(u.cards, x, yt - 6, c === pickTa ? 1 : A0, c === pickTa ? '#f0ecdc' : null, null, k).ta = true;
+      if (pv) { const r = add(S.pv.u.cards, x, yt - 6, 1, '#e8c547', null, k), g = pvChu(); r.ta = true; r.giu = true; r.dut = true; if (g) { r.goiT = g; r.mt = fsM + k; } continue; }   // nhãn phé sắp đặt + dòng ngắn thay khung xem trước
+      const r = add(u.cards, x, yt - 6, c === pickTa ? 1 : A0, c === pickTa ? '#f0ecdc' : null, null, k); r.ta = true;
+      if (c === pickTa && D_KHOA) { r.goiT = taChu(u); r.mt = fsM + k; r.giu = true; }
     }
     // Nhãn phé giặc (Founder 02/12 lần 3: phé giặc các đợt sau "chằng chịt và rối mắt"): mặc định chỉ hiện đủ phé toán ĐẦU mỗi làn
     // (toán đỡ đòn trước), toán sau gộp thành chip "+n" cạnh nhãn đầu làn. Hiện đủ khi: bấm một binh đoàn (hiện cả làn của nó);
@@ -4018,7 +4043,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
         const q = placed.find((o) => cham(r, o)); if (!q) break;
         if (t === 2) {
           const dx = r.x + r.w / 2 < q.x + q.w / 2 ? q.x - gap - r.x - r.w : q.x + q.w + gap - r.x, x0 = r.x; r.x = Math.round(r.x + dx);
-          if (r.x < 0 || r.x + r.w > cw || placed.some((o) => cham(r, o))) { r.x = x0; if (r.ta) r.an = true; else if (Math.abs(dx) <= r.w * 0.6) r.x = Math.round(x0 + dx); }   // né ngang không được: nhãn phe ta cất (chạm toán vẫn xem đủ lá), nhãn giặc luôn hiện
+          if (r.x < 0 || r.x + r.w > cw || placed.some((o) => cham(r, o))) { r.x = x0; if (r.ta && !r.giu) r.an = true; else if (Math.abs(dx) <= r.w * 0.6) r.x = Math.round(x0 + dx); }   // né ngang không được: nhãn phe ta cất (chạm toán vẫn xem đủ lá), nhãn giặc luôn hiện
           break;
         }
         const len = q.y - q.mt - r.h - gap; r.y = len - r.mt >= topMin ? len : q.y + q.h + gap + r.mt;
@@ -4038,7 +4063,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const r of ve.slice().reverse()) drawBadgeRow(r);
     for (const r of ve) if (r.m && !r.m.sel) txt(r.m.t, r.x + r.bw / 2, r.y - 2 * r.k, fsM, r.m.col);
-      else if (r.goiT) { ctx.font = fsM + 'px VT323, monospace'; const nw = ctx.measureText(r.goiT.t).width / 2; ctx.globalAlpha = moRaQ(); txt(r.goiT.t, Math.min(Math.max(r.x + r.w / 2, nw + 2 * dpr), cw - 2 * dpr - nw), r.y - 2 * r.k, fsM, r.goiT.col); ctx.globalAlpha = 1; }   // Đ2: một dòng ngắn trên nhãn đang mở
+      else if (r.goiT) { ctx.font = fsM + 'px VT323, monospace'; const nw = ctx.measureText(r.goiT.t).width / 2; ctx.globalAlpha = r.moRa ? moRaQ() : 1; txt(r.goiT.t, Math.min(Math.max(r.x + r.w / 2, nw + 2 * dpr), cw - 2 * dpr - nw), r.y - 2 * r.k, fsM, r.goiT.col); ctx.globalAlpha = 1; }   // Đ2: một dòng ngắn trên nhãn đang mở
     ctx.setTransform(M);
   }
   function drawFloats() {
@@ -4654,8 +4679,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const c = cellAt(x, y);
     if (S.sel.length && c >= 0) {
       const chk = E.canPlace(R, S.sel, c); if (!chk.ok) { toast(esc(chk.why)); return; }
-      if (touch && S.hover !== c) { setHover(c); const xt = xemTruoc(); toast((xt ? xt + '<br>' : '') + 'Chạm lại ô này để đánh ra', xt ? 2600 : 1600); return; }
-      placeAt(c); return;
+      if (touch && S.hover !== c) { setHover(c); S.pvCham = c; S.ve = true; if (!D_KHOA || !(S.pv && S.pv.ok)) { const xt = xemTruoc(); toast((xt ? xt + '<br>' : '') + 'Chạm lại ô này để đánh ra', xt ? 2600 : 1600); } return; }   // nhãn gọn: xem trước bằng nhãn + dòng ngắn trên ô (pvChu), không khung
+      if (touch && S.pvCham === c && chamLai < 3) { chamLai++; try { localStorage.setItem('tlvq_cham_lai', chamLai); } catch (e) { } }
+      S.pvCham = -1; placeAt(c); return;
     }
     S.infoBuff = null; renderInfo(); if (S.goi) { S.goi = null; renderHand(); }
     const nh = (S.nhanPhe || []).find((o) => o.cell != null && px >= o.x - 2 && px <= o.x + o.w + 2 && py >= o.y - 2 && py <= o.y + o.h + 2);   // Founder 03/12: "bấm vào [nhãn] sẽ trượt ngang": chạm thẳng vào nhãn, kể cả nhãn bị đẩy xa toán
