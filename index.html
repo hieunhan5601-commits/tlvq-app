@@ -501,11 +501,27 @@ html.thap.hep .thao-vi, html.thap.hep .thao-nhac { font-size: 12.5px; line-heigh
 .bb-n u.bao { color: #ff5a4a; text-decoration: none; margin-left: 4px; }
 html.thap .bb-hang { font-size: 13px; gap: 5px; } html.thap .bb-q { gap: 5px; } html.thap .bb-q .ico { width: 9px; height: 9px; } html.thap .bb-q b small { font-size: 10px; }
 html.thap .bb-bar { height: 5px; }
+/* PC (html.rong: rộng ≥ 1100, cao ≥ 700; Founder 03/12 khuya ảnh PC): bảng số trên bãi phóng theo --bbK (ui.js datBang) */
+html.rong .bb-hang { font-size: calc(15px * var(--bbK, 1)); gap: calc(7px * var(--bbK, 1)); }
+html.rong .bang-bai { gap: calc(2px * var(--bbK, 1)); }
+html.rong .bb-q { gap: calc(7px * var(--bbK, 1)); } html.rong .bb-q span { gap: calc(2px * var(--bbK, 1)); }
+html.rong .bb-q .ico { width: calc(11px * var(--bbK, 1)); height: calc(11px * var(--bbK, 1)); }
+html.rong .bb-q b small { font-size: calc(12px * var(--bbK, 1)); }
+html.rong .bb-bar { height: calc(6px * var(--bbK, 1)); }
+html.rong .bb-n u.bao { margin-left: calc(4px * var(--bbK, 1)); }
 html.phim .bang-bai { opacity: 0; }
 /* đang trận: bảng góc trên phải và ô chỉ số góc dưới trái nhường chỗ cho bảng trên bãi; tay bài lấy thêm bề ngang */
 html.bangbai .tc, html.bangbai .sums { display: none; }
 html.bangbai .row3, html.bangbai.thap .row3, html.bangbai.hep .row3 { grid-template-columns: minmax(0, 1fr) auto; }
 html.bangbai.hep:not(.thap) .act { grid-column: 2; grid-row: 2; }
+/* PC đang trận (Founder 03/12 khuya: "Đổi và Kết lượt nhỏ và khá xa"): tay bài giữa, cột nút sát mép phải tay bài, nút to hơn */
+html.rong.bangbai .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, var(--tayW, 100vw)) max-content minmax(0, 1fr); column-gap: 0; }   /* cụm tay bài + nút nằm giữa màn */
+html.rong.bangbai .mid { grid-column: 2; }
+html.rong.bangbai .act { grid-column: 3; justify-self: start; justify-items: start; margin-left: 18px; }
+html.rong .count { font-size: 22px; }
+html.rong .btns { gap: 10px; }
+html.rong .bottom .btn { padding: 12px 22px; font-size: 19px; }
+html.rong .bottom .btn.end { padding: 16px 38px; font-size: 27px; }
 
 /* Founder 03/12: bỏ dòng gợi ý dưới bãi; hết tay đánh thì nút Kết lượt sáng nhịp thay cho chữ "Hết tay đánh" */
 .btn.end.nhac { animation: nhacKet 1.3s ease-in-out infinite; }
@@ -580,9 +596,9 @@ html.bangbai.hep:not(.thap) .act { grid-column: 2; grid-row: 2; }
   <footer class="bottom off" id="bottom">
     <div class="row3">
       <div class="sums" aria-label="Quân ta">
-        <div class="sum sat" title="Tổng sát thương: cộng Sức mọi toán Công"><img class="ico px" id="icSat" alt=""><b id="nSat">0</b><span>sát thương</span></div>
-        <div class="sum giap" title="Tổng giáp: sức đỡ của toán Thủ và dàn binh"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v6c0 3-3 5-6 6-3-1-6-3-6-6z" fill="#3c5a78" stroke="#050308" stroke-width="1.5"/><path d="M8 3.5v9M4 6h8" stroke="#9fc3e6" stroke-width="1.2"/></svg><b id="nGiap">0</b><span id="lGiap">giáp</span></div>
-        <div class="sum ngai" title="Máu Ngai, giữ qua mọi trận"><img class="ico px" id="icNgai" alt=""><b id="nNgai">0</b><span>Ngai</span></div>
+        <div class="sum sat" title="Tổng sát thương: cộng Lực mọi toán Công"><img class="ico px" id="icSat" alt=""><b id="nSat">0</b><span>sát thương</span></div>
+        <div class="sum giap" title="Tổng giáp: lực đỡ của toán Thủ và dàn binh"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v6c0 3-3 5-6 6-3-1-6-3-6-6z" fill="#3c5a78" stroke="#050308" stroke-width="1.5"/><path d="M8 3.5v9M4 6h8" stroke="#9fc3e6" stroke-width="1.2"/></svg><b id="nGiap">0</b><span id="lGiap">giáp</span></div>
+        <div class="sum ngai" title="Máu Thành, giữ qua mọi trận"><img class="ico px" id="icNgai" alt=""><b id="nNgai">0</b><span>Thành</span></div>
       </div>
       <div class="mid">
         <div class="hand" id="hand"></div>
@@ -659,7 +675,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     g1Can: { waves: 4, budget: 2 },   // G1 cân lại: giặc chỉ 8 toán ra đòn mỗi lượt nên dễ hẳn (máy tự chơi 47% → 76%); thêm một đợt, sức mỗi đợt ×2 → 57%. ?g1=tat về 3 đợt, sức ×1
     // Đo độ khó rõ ràng (03/12 khuya, chỉ để máy đo, mặc định tắt): ngaiTran = trần Ngai mất mỗi Kết lượt (phần của Ngai tối đa);
     // ngaiLa = mỗi phé giặc lọt tới Ngai chỉ trừ ngaiLa × số lá của phé (thay vì trọn đòn dư)
-    ngaiTran: 0, ngaiLa: 0, ngaiToan: 0,   // ngaiToan = mỗi toán giặc lọt tới Ngai trừ một phần cố định
+    ngaiTran: 0, ngaiLa: 0, ngaiToan: 0,
+    // Thử "+1 hàng giặc mỗi ải" (Founder 03/12 khuya): số hàng tiền tuyến giặc theo ải, ví dụ [2, 3, 4]; null = tienTuyen cho mọi ải. Cờ ?hang=234 (ui.js)
+    tienTuyenAi: null,   // ngaiToan = mỗi toán giặc lọt tới Ngai trừ một phần cố định
     tienTuyen: 2,     // G1 (Founder 03/12 khuya, docs/PHE_GIAC_GON.md): giặc chỉ đứng 2 hàng đầu (8 ô); phé thừa chờ ở Trại thành viện binh, lấp ô trống đầu lượt sau. 4 = như cũ (?g1=tat)
     budget: { act: [500, 860, 940], step: 0.05, grow: 0.22, elite: 1.3 },   // (02/12 sau đăng lần 10: hạ từ 1000/1100 vì giặc dàn trận, biến hình ở trùm; máy tự chơi thắng ~45%) Sức mỗi đợt giặc: theo ải, theo bước trên bản đồ, đợt sau mạnh hơn
     trai: { act: [300, 520, 800], elite: 1.6 },
@@ -692,7 +710,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     lo_ren_rac: { ten: 'Lò Rèn Rác', rar: 1, ico: 'R+', mo: 'Rác và Rác lẻ: hệ số +2.', loi: 'Vét dân phu, rèn giáo từ sắt vụn: lá rác cũng thành quân ra trận.' },
     co_mau: { ten: 'Cờ Máu', rar: 1, ico: '+♥', mo: 'Mỗi lá ♥ trong toán: hệ số +1.', loi: 'Cờ máu đi đầu, lính mang chất Cơ càng thấy máu càng hăng.' },
     khien_dong: { ten: 'Khiên Đồng', rar: 1, ico: '+♠', mo: 'Mỗi lá ♠ đánh xuống: thêm 4 lính.', loi: 'Phát khiên đồng cho lính chất Bích, ra trận đông hơn.' },
-    tien_phong: { ten: 'Tiền Phong', rar: 1, ico: '▲', mo: 'Toán ở hàng đầu: Sức ×1,5.', loi: 'Hàng đầu xông trước, không chờ lệnh.' },
+    tien_phong: { ten: 'Tiền Phong', rar: 1, ico: '▲', mo: 'Toán ở hàng đầu: Lực ×1,5.', loi: 'Hàng đầu xông trước, không chờ lệnh.' },
     hu_vang: { ten: 'Hũ Vàng', rar: 1, ico: '+¤', mo: 'Thắng trận: thêm 3 vàng.', loi: 'Đánh thắng thì chia vàng, lính theo hầu không thiếu.' },
     co_de: { ten: 'Cờ Đè', rar: 2, ico: '⚑', mo: 'Toán đè hoặc chặt xong vẫn ra đòn trong hiệp đó.', loi: 'Đè xong không dừng tay: toán vừa thắng đánh tiếp ngay trong hiệp.' },
     trong_tran: { ten: 'Trống Trận', rar: 2, ico: 'S+', mo: 'Sảnh: hệ số +1 mỗi lá.', loi: 'Trống giục từng nhịp, dải Sảnh càng dài càng mạnh.' },
@@ -700,8 +718,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     chat_heo: { ten: 'Chặt Heo', rar: 2, ico: '4·2', mo: 'Tứ Quý chặt được cả A lẻ và Đôi A. Mỗi lần chặt: +5 vàng.', loi: 'Tứ Quý chặt cả A, chặt đến đâu thưởng đến đó.' },
     khien_gai: { ten: 'Khiên Gai', rar: 2, ico: '◇', mo: 'Toán Thủ bị đánh: trả lại 1/4 số đòn vào toán vừa đánh.', loi: 'Giữ thành bằng gai: ai đánh vào toán Thủ thì tự rách da.' },
     burn_pile: { ten: 'Đống Lửa', rar: 2, ico: '≋', mo: 'Lần đổi đầu mỗi lượt: tổng lính các lá đổi đánh thẳng vào toán giặc mạnh nhất.', loi: 'Đốt bài thừa thành lửa ném vào giặc mạnh nhất.' },
-    clean_hand: { ten: 'Tay Trắng', rar: 2, ico: '∅', mo: 'Kết lượt khi tay hết sạch lá: mọi toán Sức ×1,5.', loi: 'Dốc cạn bài ra trận thì cả quân hăng lên.' },
-    dong_chat: { ten: 'Ấn Đồng Chất', rar: 3, ico: '××', mo: 'Toán từ 2 lá toàn một chất (không phải Rác): Sức ×2.', loi: 'Một chất một lòng: toán đồng chất mạnh gấp đôi.' },
+    clean_hand: { ten: 'Tay Trắng', rar: 2, ico: '∅', mo: 'Kết lượt khi tay hết sạch lá: mọi toán Lực ×1,5.', loi: 'Dốc cạn bài ra trận thì cả quân hăng lên.' },
+    dong_chat: { ten: 'Ấn Đồng Chất', rar: 3, ico: '××', mo: 'Toán từ 2 lá toàn một chất (không phải Rác): Lực ×2.', loi: 'Một chất một lòng: toán đồng chất mạnh gấp đôi.' },
     vay_rong: { ten: 'Vảy Rồng', rar: 3, ico: '~', mo: 'Mỗi ô trong dải Sảnh: hệ số +2.', loi: 'Dàn Sảnh thành dải vảy rồng, ô nào cũng sắc.' },
     thanh_dong: { ten: 'Thành Đồng', rar: 3, ico: '▦', mo: 'Đôi Thông dàn binh đỡ thêm ×1.', loi: 'Tường Đôi Thông dày thêm một lớp đồng.' },
   };
@@ -903,12 +921,12 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const BIEN = {
     xe: { ten: 'Xe Phá Thành', phe: 'Đôi Thông 3 đôi', mo: 'Đánh làn mình. Đòn dư không dạt sang làn khác mà húc thẳng vào Trại giặc (trận trùm: vào giáp trùm).' },
     may_ban_da: { ten: 'Máy Bắn Đá', phe: 'Đôi Thông 4 đôi', mo: 'Bắn từ hàng sau của giặc lên hàng đầu. Mỗi phát nổ lan sang hai làn kề: toán gần chỗ nổ nhất ở mỗi làn kề nhận 1/2 đòn của phát đó.' },
-    thap: { ten: 'Tháp Huyết Tiễn', phe: 'Sảnh từ 6 lá chốt A♥', mo: 'Bắn tỉa toán giặc có Sức cao nhất trên bãi, diệt xong sang toán mạnh nhì. Không theo làn, không bị hàng đầu đỡ. Vẫn là Sảnh Rồng: mọi toán khác của ta +1 hệ số.' },
-    khong_tuong: { ten: 'Khổng Tướng', phe: 'Tứ Quý', mo: 'Sóng chấn dọc làn (làn trống thì làn gần nhất còn giặc): mỗi toán giặc trong làn nhận trọn Sức. Sóng chỉ hao bằng toán dai nhất làn rồi dạt tiếp. Chặt mọi toán Heo trong làn.' },
+    thap: { ten: 'Tháp Huyết Tiễn', phe: 'Sảnh từ 6 lá chốt A♥', mo: 'Bắn tỉa toán giặc có Lực cao nhất trên bãi, diệt xong sang toán mạnh nhì. Không theo làn, không bị hàng đầu đỡ. Vẫn là Sảnh Rồng: mọi toán khác của ta +1 hệ số.' },
+    khong_tuong: { ten: 'Khổng Tướng', phe: 'Tứ Quý', mo: 'Sóng chấn dọc làn (làn trống thì làn gần nhất còn giặc): mỗi toán giặc trong làn nhận trọn Lực. Sóng chỉ hao bằng toán dai nhất làn rồi dạt tiếp. Chặt mọi toán Heo trong làn.' },
     luoi_hai: { ten: 'Bóng Lưỡi Hái', phe: 'Thùng Phá Sảnh ♠', mo: 'Mỗi hiệp, trước khi đè: chém đầu toán giặc có lá cao nhất trên bãi (diệt ngay). Rồi đánh như thường.' },
     cay_gai: { ten: 'Cây Gai Cổ', phe: 'Thùng Phá Sảnh ♣', mo: 'Mỗi hiệp: mọi toán giặc trong làn mình bị gai trói, không ra đòn. Rồi đánh như thường.' },
     pha_le: { ten: 'Cự Thạch Pha Lê', phe: 'Thùng Phá Sảnh ♦', mo: 'Còn đứng lúc tổng kết thì cả hiệp mọi toán ta đỡ thêm ×1 (nhiều Cự Thạch không cộng dồn). Rồi đánh như thường.' },
-    phuong: { ten: 'Phượng Huyết', phe: 'Thùng Phá Sảnh ♥', mo: 'Đánh như thường. Giết được bao nhiêu lính giặc thì Ngai hồi 1/2 số đó.' },
+    phuong: { ten: 'Phượng Huyết', phe: 'Thùng Phá Sảnh ♥', mo: 'Đánh như thường. Giết được bao nhiêu lính giặc thì Thành hồi 1/2 số đó.' },
   };
   const SUIT_BIEN = ['luoi_hai', 'cay_gai', 'pha_le', 'phuong'];
   function bienOf(cards) {
@@ -1309,7 +1327,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function fightDef(R, n) {
     const A = ACTS[R.act], act = R.act + 1;
     if (n.type === 'boss') { const B = A.boss; return { act, kind: 'boss', ten: B.ten, sprite: B.sprite, mo: B.mo, open: B.open, pool: B.pool, per: B.per, giap: CFG.boss.giap[R.act] }; }
-    const g1 = tienTuyenN() < N && CFG.g1Can ? CFG.g1Can : { waves: CFG.waves, budget: 1 };
+    const g1 = g1On() && CFG.g1Can ? CFG.g1Can : { waves: CFG.waves, budget: 1 };
     const elite = n.type === 'elite', b0 = CFG.budget.act[R.act] * (1 + CFG.budget.step * n.f) * (elite ? CFG.budget.elite : 1) * g1.budget;
     const waves = [];
     for (let w = 0; w < g1.waves; w++) waves.push(genWave(R, A, b0 * (1 + CFG.budget.grow * w), A.maxPhe + (elite && w ? 1 : 0)));
@@ -1339,11 +1357,11 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     buoc: [
       { luot: 1, t: 'place', cards: '9♣ 9♥', cell: 1, ten: 'Đè', loi: 'Đặt Đôi 9 vào ô sáng.', vi: 'Cùng làn, cùng phé, lá cao hơn thì đè: Đôi 6 giặc chết ngay.' },
       { luot: 1, t: 'place', cards: '7♦ 8♠ 9♦', cell: 3, ten: 'Đè', loi: 'Đặt Sảnh 7–9 vào ô sáng.', vi: 'Sảnh 7–9 đè Sảnh 4–6. Dùng phé nhỏ nhất đủ đè.' },
-      { luot: 1, t: 'end', ten: 'Kết lượt', loi: 'Bấm Kết lượt.', vi: 'Đè, chặt xong thì hai bên đánh nhau bằng Sức.' },
-      { luot: 2, t: 'note', ten: 'Sức', loi: 'Không đè được thì đánh bằng Sức.', vi: 'Sức = Lính × Hệ số. Lính: J 11, Q 12, K 13, A 14, Heo 15.' },
+      { luot: 1, t: 'end', ten: 'Kết lượt', loi: 'Bấm Kết lượt.', vi: 'Đè, chặt xong thì hai bên đánh nhau bằng Lực.' },
+      { luot: 2, t: 'note', ten: 'Lực', loi: 'Không đè được thì đánh bằng Lực.', vi: 'Lực = Lính × Hệ số. Lính: J 11, Q 12, K 13, A 14, Heo 15.' },
       { luot: 2, t: 'discard', cards: '3♣ 4♥', ten: 'Đổi bài', loi: 'Chọn 3♣, 4♥ rồi bấm Đổi.', vi: 'Lá lẻ nhỏ thì đổi. Mỗi trận chỉ đổi 3 lần.' },
       { luot: 2, t: 'place', cards: 'K♠ K♦', cell: 0, ten: 'Thủ', loi: 'Đặt Đôi K vào ô sáng.', vi: 'Đôi là Thủ: đỡ đòn gấp đôi, chắn Sám 5 của giặc.' },
-      { luot: 2, t: 'place', cards: '10♦ J♣ Q♦', cell: 6, ten: 'Công', loi: 'Đặt Sảnh 10–Q vào ô sáng.', vi: 'Sảnh, Sám, Thùng, Tứ Quý là Công: đánh bằng Sức.' },
+      { luot: 2, t: 'place', cards: '10♦ J♣ Q♦', cell: 6, ten: 'Công', loi: 'Đặt Sảnh 10–Q vào ô sáng.', vi: 'Sảnh, Sám, Thùng, Tứ Quý là Công: đánh bằng Lực.' },
       { luot: 2, t: 'end', ten: 'Kết lượt', loi: 'Bấm Kết lượt.', vi: 'Đôi K đỡ đòn, Sảnh đánh giặc.' },
       { luot: 3, t: 'note', ten: 'Dàn binh', loi: 'Đôi K của giặc sắp đè Đôi 9.', vi: 'Ô liền nhau, số nối nhau thành thế: quân trong thế không bị đè.' },
       { luot: 3, t: 'place', cards: '8♣ 8♥', cell: 5, ten: 'Dàn binh', loi: 'Đặt Đôi 8 ngay sau Đôi 9.', vi: '' },
@@ -1357,7 +1375,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       { luot: 5, t: 'free', ten: 'Tự đánh', loi: 'Bạn tự đánh, xong bấm Kết lượt.', vi: 'Quân đứng sẵn vẫn tự đè giặc cùng phé.' },
     ],
     tong: ['Đè được thì đè: rẻ nhất, không mất lính.',
-      'Không đè được: Thủ (Đôi) chắn trước, Công đánh bằng Sức.',
+      'Không đè được: Thủ (Đôi) chắn trước, Công đánh bằng Lực.',
       'Dàn binh: quân trong thế không bị đè.',
       'Giữ Tứ Quý, Đôi Thông để chặt.',
       'Mỗi trận chỉ đổi bài 3 lần.'],
@@ -1450,9 +1468,10 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function wavesLeft(R) { const F = R.F; return F.def.kind === 'boss' ? Infinity : F.def.waves.length - 1 - F.wave; }
   // Giặc ra phé đầu mỗi lượt: trận thường theo đợt đã định, trận trùm lấy từ kho phé của trùm.
   // G1: viện binh chờ ở Trại lấp ô trống tiền tuyến, phé chờ lâu nhất trước (đầu lượt, trước phé đợt mới). Trả số toán vừa lên.
-  const tienTuyenN = () => Math.max(1, Math.min(ROWS, CFG.tienTuyen || ROWS)) * LANES;
+  const tienTuyenN = (R) => Math.max(1, Math.min(ROWS, (CFG.tienTuyenAi && R ? CFG.tienTuyenAi[Math.min(2, R.act)] : CFG.tienTuyen) || ROWS)) * LANES;
+  const g1On = () => !!CFG.tienTuyenAi || (CFG.tienTuyen || ROWS) < ROWS;   // luật G1 (viện binh, cân 4 đợt) bật khi tiền tuyến giới hạn, kể cả ải có đủ 4 hàng ở bản thử theo ải
   function vienLen(R) {
-    const F = R.F, NG = tienTuyenN(); let n = 0;
+    const F = R.F, NG = tienTuyenN(R); let n = 0;
     if (F.vien) F.vien = F.vien.filter(alive);
     for (let k = 0; k < NG && F.vien && F.vien.length && F.giac.slice(0, NG).some((u) => !u); k++) { const v = F.vien.shift(); if (putGiac(R, v.cards, null, v)) n++; }
     return n;
@@ -1472,7 +1491,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     for (const it of D.waves[F.wave]) {
       if (it.cell != null) { putGiac(R, it.cards, it.cell); continue; }   // thao trường: phé giặc đứng đúng ô đã định
       if (it.the) {   // thế dàn binh dựng sẵn: ba ô liền nhau cùng một hàng (Đôi Thông, Sám Thông ở hàng đầu, dải Sảnh ở hàng hai)
-        const row = it.the === 'sanh' ? 1 : 0, c0 = Math.floor(R.rng() * 2), cells = [0, 1, 2].map((k) => row * LANES + c0 + k);
+        const row = Math.min(it.the === 'sanh' ? 1 : 0, tienTuyenN(R) / LANES - 1), c0 = Math.floor(R.rng() * 2), cells = [0, 1, 2].map((k) => row * LANES + c0 + k);
         if (cells.every((c) => !F.giac[c])) { cells.forEach((c, k) => putGiac(R, it.cards[k], c)); continue; }
         for (const cs of it.cards) putGiac(R, cs, null);
       } else putGiac(R, it, null);
@@ -1494,10 +1513,10 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     return best;
   }
   function putGiac(R, cards, cell, vien) {   // vien: toán viện binh (đã có lính, có thể đã mất bớt) lên lấp ô
-    const F = R.F, a = analyze(cards), NG = tienTuyenN();
+    const F = R.F, a = analyze(cards), NG = tienTuyenN(R);
     if (cell == null) {
       const empty = []; for (let c = 0; c < NG; c++) if (!F.giac[c]) empty.push(c);
-      if (!empty.length) { if (NG < N) (F.vien = F.vien || []).push(makeUnit(R, cards, null, 'giac')); return null; }   // G1: tiền tuyến kín thì chờ ở Trại (kiểu cũ 16 ô kín thì bỏ như trước)
+      if (!empty.length) { if (g1On()) (F.vien = F.vien || []).push(makeUnit(R, cards, null, 'giac')); return null; }   // G1: tiền tuyến kín thì chờ ở Trại (kiểu cũ 16 ô kín thì bỏ như trước)
       cell = giacFormCell(R, cards, empty);
     }
     if (cell == null) {
@@ -1735,13 +1754,13 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const EVENTS = [
     { id: 'gieng', ai: [0, 2], ten: 'Giếng Ước', mo: 'Giếng cổ bên đường, đáy lấp lánh vàng người trước ném xuống.', opts: [
       { t: 'Ném 4 vàng để ước: một nửa cơ hội được 12 vàng', can: (R) => R.gold >= 4, do: (R) => { spend(R, 4); if (R.rng() < 0.5) { R.gold += 12; R.stats.goldGot += 12; return 'Giếng đáp lời: +12 vàng.'; } return 'Giếng im lặng. Mất 4 vàng.'; } },
-      { t: 'Uống nước giếng: ngai hồi 40 máu', do: (R) => 'Ngai hồi ' + heal(R, 40) + ' máu.' },
+      { t: 'Uống nước giếng: Thành hồi 40 máu', do: (R) => 'Thành hồi ' + heal(R, 40) + ' máu.' },
       { t: 'Đi tiếp', do: () => 'Đoàn quân đi tiếp.' }] },
     { id: 'lo_ren', ai: [0, 2], ten: 'Lò Rèn Hoang', mo: 'Lò rèn bỏ hoang, than vẫn còn đỏ. Rèn vội thì bỏng tay.', opts: [
-      { t: 'Ngai mất 25 máu: đóng ấn ngẫu nhiên lên 2 lá ngẫu nhiên', can: (R) => R.ngai > 25, do: (R) => {
+      { t: 'Thành mất 25 máu: đóng ấn ngẫu nhiên lên 2 lá ngẫu nhiên', can: (R) => R.ngai > 25, do: (R) => {
         R.ngai -= 25; const free = shuffle(R, R.deck.filter((c) => !R.an[c])).slice(0, 2);
         for (const c of free) R.an[c] = pick(R, AN_KEYS);
-        return 'Ngai mất 25 máu. Đóng ' + free.map((c) => AN[R.an[c]].ten + ' lên ' + ten(c)).join(', ') + '.'; } },
+        return 'Thành mất 25 máu. Đóng ' + free.map((c) => AN[R.an[c]].ten + ' lên ' + ten(c)).join(', ') + '.'; } },
       { t: 'Đi tiếp', do: () => 'Đoàn quân đi tiếp.' }] },
     { id: 'tan_binh', ai: [0, 2], ten: 'Tàn Binh Xin Theo', mo: 'Một toán tàn binh lạc đường xin nhập đoàn.', opts: [
       { t: 'Nhận họ: thêm 2 lá ngẫu nhiên vào bộ', do: (R) => { const a = [0, 1].map(() => addCard(R, Math.floor(R.rng() * 52), null)); R.stats.cardsAdded += 2; return 'Thêm ' + a.map(ten).join(', ') + ' vào bộ.'; } },
@@ -1749,24 +1768,24 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       { t: 'Đi tiếp', do: () => 'Đoàn quân đi tiếp.' }] },
     { id: 'kho_luong', ai: [0, 2], ten: 'Kho Lương Bỏ Hoang', mo: 'Kho lương của làng bị giặc cướp, còn sót ít của cải.', opts: [
       { t: 'Lấy 10 vàng', do: (R) => { R.gold += 10; R.stats.goldGot += 10; return '+10 vàng.'; } },
-      { t: 'Lấy lương thực: ngai hồi 50 máu', do: (R) => 'Ngai hồi ' + heal(R, 50) + ' máu.' }] },
+      { t: 'Lấy lương thực: Thành hồi 50 máu', do: (R) => 'Thành hồi ' + heal(R, 50) + ' máu.' }] },
     // Ải 2 · Đồng Kỵ Mục (docs/AI_2_DINH_HUONG.md mục 4, Founder chốt 03/12). ai: các ải (từ 0) có sự kiện này; Trạm Canh Cầu chỉ gặp ở chặng đầu cầu.
     { id: 'chuong_ngua', ai: [1], ten: 'Chuồng Ngựa Hoang', mo: 'Chuồng ngựa cháy dở, vài con ngựa ma còn buộc trong đó, mắt đỏ quạch.', opts: [
-      { t: 'Thuần ngựa: Ngai mất 20 máu, 2 trận tới toán Sảnh của bạn ra đòn trước', can: (R) => R.ngai > 20, do: (R) => { R.ngai -= 20; R.ngua = (R.ngua || 0) + 2; return 'Ngai mất 20 máu. 2 trận tới, toán Sảnh của bạn ra đòn trước.'; } },
+      { t: 'Thuần ngựa: Thành mất 20 máu, 2 trận tới toán Sảnh của bạn ra đòn trước', can: (R) => R.ngai > 20, do: (R) => { R.ngai -= 20; R.ngua = (R.ngua || 0) + 2; return 'Thành mất 20 máu. 2 trận tới, toán Sảnh của bạn ra đòn trước.'; } },
       { t: 'Gỡ móng sắt: mất 6 vàng, đóng Ấn Sắt lên 1 lá tự chọn', can: (R) => R.gold >= 6 && R.deck.some((c) => R.an[c] !== 'sat'), pick: 1, dong: true, hoi: 'Đóng Ấn Sắt lên lá nào?', loc: (R, c) => R.an[c] !== 'sat',
         do: (R, id) => { spend(R, 6); R.an[id] = 'sat'; return 'Mất 6 vàng. Đóng Ấn Sắt lên ' + ten(id) + '.'; } },
       { t: 'Đi tiếp', do: () => 'Đoàn quân đi tiếp.' }] },
     { id: 'mo_ky_si', ai: [1], ten: 'Mồ Kỵ Sĩ Vô Danh', mo: 'Gò mộ cắm một thanh giáo gãy, không bia, không tên.', opts: [
       { t: 'Đào mộ: nhận 1 Lord thường ngẫu nhiên, trận kế giặc thêm 1 toán', can: (R) => R.buffs.length < buffSlots(R) && lordThuong(R).length > 0, do: (R) => {
         const id = pick(R, lordThuong(R)); R.buffs.push(id); R.paid[id] = priceOf(id); R.stats.buffsGot++; R.moThem = 1; return 'Nhận Lord ' + BUFFS[id].ten + '. Trận kế giặc thêm 1 toán.'; } },
-      { t: 'Cắm lại thanh giáo: Ngai hồi 30 máu', do: (R) => 'Ngai hồi ' + heal(R, 30) + ' máu.' },
+      { t: 'Cắm lại thanh giáo: Thành hồi 30 máu', do: (R) => 'Thành hồi ' + heal(R, 30) + ' máu.' },
       { t: 'Đi tiếp', do: () => 'Đoàn quân đi tiếp.' }] },
     { id: 'coi_xay', ai: [1], ten: 'Cối Xay Đổ', mo: 'Cối xay gió đổ nghiêng, cối đá vẫn quay kẽo kẹt trong gió.', opts: [
       { t: 'Xay bỏ: bỏ tối đa 2 lá tự chọn khỏi bộ, không mất vàng', pick: 2, hoi: 'Bỏ lá nào khỏi bộ?', do: (R, ids) => { for (const id of ids) removeCard(R, id, true); return 'Bỏ ' + ids.map(ten).join(', ') + ' khỏi bộ.'; } },
       { t: 'Bán đá cối: +8 vàng', do: (R) => { R.gold += 8; R.stats.goldGot += 8; return '+8 vàng.'; } }] },
     { id: 'doan_buon', ai: [1], ten: 'Đoàn Buôn Bị Phục', mo: 'Đoàn xe buôn bị một toán Kỵ Mục vây giữa đồng.', opts: [
       { t: 'Cứu đoàn buôn: đánh trận nhỏ (1 đợt), thắng thì chọn 1 Lord không mất tiền', do: (R) => { startNho(R, 'buon'); return 'Xông vào giải vây.'; } },
-      { t: 'Lục xe bỏ chạy: +12 vàng, Ngai mất 15 máu', can: (R) => R.ngai > 15, do: (R) => { R.gold += 12; R.stats.goldGot += 12; R.ngai -= 15; return '+12 vàng. Ngai mất 15 máu.'; } },
+      { t: 'Lục xe bỏ chạy: +12 vàng, Thành mất 15 máu', can: (R) => R.ngai > 15, do: (R) => { R.gold += 12; R.stats.goldGot += 12; R.ngai -= 15; return '+12 vàng. Thành mất 15 máu.'; } },
       { t: 'Đi tiếp', do: () => 'Đoàn quân đi tiếp.' }] },
     { id: 'bay_qua', ai: [1], ten: 'Bầy Quạ Báo Tin', mo: 'Bầy quạ đậu kín cây giáo, kêu như biết chuyện phía trước.', opts: [
       { t: 'Cho quạ ăn 3 vàng: nghe kể đội hình mở màn của trùm', can: (R) => R.gold >= 3, do: (R) => { spend(R, 3); const B = ACTS[R.act].boss; R.quaKe = R.act; return 'Quạ kể về ' + B.ten + ': ' + B.mo; } },
@@ -1778,7 +1797,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const lordThuong = (R) => Object.keys(BUFFS).filter((k) => BUFFS[k].rar === 1 && !R.buffs.includes(k));
   // Trận nhỏ (Trạm Canh Cầu, Đoàn Buôn Bị Phục): 1 đợt, giặc và Trại yếu hơn trận thường cùng tầng
   function startNho(R, loai) {
-    const A = ACTS[R.act], n = nodeOf(R), f = n ? n.f : 0, b0 = CFG.budget.act[R.act] * (1 + CFG.budget.step * f) * CFG.nho.budget * (tienTuyenN() < N && CFG.g1Can ? CFG.g1Can.budget : 1);
+    const A = ACTS[R.act], n = nodeOf(R), f = n ? n.f : 0, b0 = CFG.budget.act[R.act] * (1 + CFG.budget.step * f) * CFG.nho.budget * (g1On() && CFG.g1Can ? CFG.g1Can.budget : 1);
     startFight(R, { act: R.act + 1, kind: 'wave', elite: false, nho: loai, ten: loai === 'cau' ? 'Lính Canh Cầu' : pick(R, A.names), waves: [genWave(R, A, b0, A.maxPhe)],
       trai: Math.round(CFG.trai.act[R.act] * CFG.nho.trai * (1 + CFG.budget.step * f)) });
     R.phase = 'fight';
@@ -1960,7 +1979,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   if (Q.get('tongKet')) CFG.luat.tongKet = Q.get('tongKet') === 'cuoi' ? 'cuoi' : 'hiep';
   if (Q.get('racBu')) CFG.luat.racBu = Q.get('racBu') !== '0';
   if (Q.get('tay') === '8') E.deepAssign(CFG, E.CAN8);   // số lá chia: mặc định 13 (Founder 02/12), ?tay=8 về bộ cân cũ
-  if (Q.get('g1') === 'tat') CFG.tienTuyen = 4;   // G1 (03/12 khuya): giặc chỉ đứng 2 hàng đầu, phé thừa thành viện binh ở Trại; ?g1=tat giặc đứng đủ 4 hàng như cũ
+  if (Q.get('g1') === 'tat') CFG.tienTuyen = 4;
+  if (/^[1-4]{3}$/.test(Q.get('hang') || '')) CFG.tienTuyenAi = Q.get('hang').split('').map(Number);   // ?hang=234 (03/12 khuya, bản thử đề xuất Founder): giặc thêm một hàng mỗi ải   // G1 (03/12 khuya): giặc chỉ đứng 2 hàng đầu, phé thừa thành viện binh ở Trại; ?g1=tat giặc đứng đủ 4 hàng như cũ
   if (+Q.get('ngai') >= 2) CFG.ngaiToan = Math.round(CFG.ngaiHp / +Q.get('ngai'));   // ?ngai=10 (03/12 khuya, docs/KHO_MA_RO.md hướng B): Ngai chia 10 phần, mỗi toán giặc lọt tới Ngai mất 1 phần (60), thay cho trọn đòn dư
   const BAO = Q.get('bao') === '1';   // ?bao=1 (03/12 khuya, đề xuất docs/KHO_MA_RO.md hướng A): trước Kết lượt thấy Ngai sắp mất bao nhiêu, toán giặc nào đánh tới Ngai
   const S = { ve: true, dong: 0, coDi: false, sel: [], busy: false, speed: +(Q.get('speed') || 1), auto: Q.has('auto'), steps: [], step: null, stepT: 0, t: 0, last: 0,
@@ -2223,7 +2243,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     // Lưới giặc (Founder 02/12 lần 3: thế trận giặc rối, khó thấy làn): 16 ô giặc dùng lại ô đá PixelLab của bàn ta, phủ tối ngả đỏ và mờ,
     // để bốn làn hai bên nối thẳng hàng. Không vẽ hình mới, chỉ phủ màu lên hình đã duyệt.
     const tmp = document.createElement('canvas'); tmp.width = tmp.height = 128; const tg = tmp.getContext('2d');
-    const gcs = Array.from({ length: E.tienTuyenN() }, (_, c) => c).sort((a, b) => iso(...giacUV(a))[1] - iso(...giacUV(b))[1]);   // G1: chỉ 8 ô tiền tuyến (?g1=tat đủ 16 ô)
+    const gcs = Array.from({ length: E.tienTuyenN(R) }, (_, c) => c).sort((a, b) => iso(...giacUV(a))[1] - iso(...giacUV(b))[1]);   // G1: chỉ 8 ô tiền tuyến (?g1=tat đủ 16 ô)
     for (const c of gcs) {
       tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, 128, 128); tg.drawImage(oDa(c), 0, 0);
       tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(38,8,12,.6)'; tg.fillRect(0, 0, 128, 128);
@@ -2521,8 +2541,10 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function datBang() {
     if (!onField() || S.tt) return;
     const ins = BB.ins || insets(), tlR = BB.tl, sal = BB.sal || 0, sar = BB.sar || 0;   // đo sẵn trong fitCam (không đo lại mỗi khung)
-    const bw = Math.round(Math.max(56, Math.min(128, 80 * cam.s / dpr)));
-    if (BB.bw !== bw) { BB.bw = bw; ROOT.style.setProperty('--bw', bw + 'px'); BB.g = BB.t = null; }
+    // PC (html.rong, Founder 03/12 khuya: "số ... khá nhỏ so với UI của mặt bằng chung"): chữ, biểu tượng, thanh máu phóng theo bề ngang màn (--bbK, 15px ở 1150 → 25px ở 1920, tối đa ×2)
+    const kB = ROOT.classList.contains('rong') ? Math.round(Math.max(1, Math.min(2, AW() * 0.013 / 15)) * 20) / 20 : 1;
+    const bw = Math.round(Math.max(56, Math.min(128, 80 * cam.s / dpr)) * kB);
+    if (BB.bw !== bw || BB.kB !== kB) { BB.bw = bw; BB.kB = kB; ROOT.style.setProperty('--bw', bw + 'px'); ROOT.style.setProperty('--bbK', kB); BB.g = BB.t = null; }
     const dat = (el, key, wx, wy) => {
       const [ax, ay] = S.w2s(wx, wy), [w, h] = ktOf(el);
       const x = Math.max(sal + 4, Math.min(AW() - sar - 4 - w, Math.round(ax - w / 2)));
@@ -2577,7 +2599,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     }
     if (trong(BB.tr) || (Math.abs(x - nx) < 44 && y > ndy - 20 && y < ny + 20)) {
       const ng = Math.max(0, Math.round(V.ngai)), t = S.tq;
-      toast('<b>Ngai</b> ' + ng + ' / ' + Math.max(ng, R.ngaiMax || ng) + (t ? '<br>Quân ta: sát thương ' + t.sat + ' · giáp ' + t.giap : ''), 2600);
+      toast('<b>Thành</b> ' + ng + ' / ' + Math.max(ng, R.ngaiMax || ng) + (t ? '<br>Quân ta: sát thương ' + t.sat + ' · giáp ' + t.giap : ''), 2600);
       sfx('click'); return true;
     }
     return false;
@@ -2607,10 +2629,12 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const HAND_GAP = 6;
   const RE = { id: null, het: 0 };   // trạng thái rê ngón chọn lá (xem phần gắn sự kiện cuối tệp)
   function fitHand() {
-    const el = $('hand'), box = el && el.parentElement, W = box ? box.clientWidth : 0; if (!W) return;
+    const el = $('hand'), box = el && el.parentElement; if (!box) return;
     const d = window.devicePixelRatio || 1, n = el.children.length, N = Math.max(n, CFG.handSize || 13);
     const maxH = Math.min(AH() * 0.26, 160);   // Founder 02/12 (lần 3 sửa app): lá trên điện thoại to hơn, 21% → 26% chiều cao màn
     const C = []; for (let k = Math.floor(3 * d + 1e-6); k >= 1 && k / d >= 0.5; k--) C.push(k / d);   // bậc k/d: mỗi điểm ảnh của lá đúng k điểm màn hình
+    { const cM = C.find((c) => 74 * c <= maxH) || C[C.length - 1]; ROOT.style.setProperty('--tayW', Math.ceil(52 * cM + (N - 1) * (52 * cM + HAND_GAP)) + 'px'); }   // PC: bề ngang tay bài to nhất theo chiều cao, cột nút đứng sát mép phải tay bài
+    const W = box.clientWidth; if (!W) return;
     const step = (c, k) => k < 2 ? 52 * c : Math.min(52 * c + HAND_GAP, (W - 52 * c) / (k - 1));
     const c = C.find((c) => 74 * c <= maxH && step(c, N) >= Math.max(30, 28.6 * c)) || C[C.length - 1];   // lộ ra ≥ 30 điểm và 55% lá (trước 40: máy nhỏ rơi xuống lá nửa cỡ); có rê ngón chọn nhiều lá nên lá chồng sát hơn vẫn chọn được
     const st = Math.floor(step(c, n) * d) / d;   // bước giữa hai lá: số nguyên điểm màn hình
@@ -2650,7 +2674,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function unitLine(u, Fm) {
     const g = Fm.groups.find((x) => x.cells.includes(u.cell)), mp = E.multParts(R, u, Fm), suc = E.sucOf(R, u, Fm, null);
     return (u.side === 'giac' ? 'Giặc · ' : '') + '<b>' + esc(E.pheName(u.cards)) + '</b>' + (g ? ' · ' + esc(E.groupName(g)) : '') + ' · ' + roleWord(u, Fm) +
-      ' · ' + E.linhOf(u) + ' lính × ' + String(Math.round(mp.m * E.factorOf(R, u, Fm, null).f * 100) / 100).replace('.', ',') + ' = Sức <b>' + suc + '</b>' +
+      ' · ' + E.linhOf(u) + ' lính × ' + String(Math.round(mp.m * E.factorOf(R, u, Fm, null).f * 100) / 100).replace('.', ',') + ' = Lực <b>' + suc + '</b>' +
       (u.bien ? ' · <b>' + esc(bhTen(u)) + '</b>: ' + esc(E.BIEN[u.bien].mo) : '');
   }
   /* Founder 03/12: bỏ dòng gợi ý dưới bãi khỏi lúc chơi (cách chơi đã dạy ở Thao Trường). Những gì nó từng báo mà bãi không tự hiện
@@ -2666,7 +2690,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (de && de.uu) h += ' (trùng lá, ' + (de.uu.k === 'lord' ? 'Lord ' + esc(E.BUFFS[de.uu.b].ten) : 'lá ấn') + ' phá hoà)';
     const hoa = !de && (p.fc1.hoa || []).find((e) => (e.w.side === 'ta' && e.w.cell === S.hover) || (e.l.side === 'ta' && e.l.cell === S.hover));
     if (hoa) h += ' · <b>hoà</b> ' + esc(hoa.w.side === 'ta' ? hoa.ln : hoa.wn) + ' của giặc (trùng lá, không ai đè)';
-    return h + ' · ' + roleWord(u, F1) + ' · Sức <b>' + p.suc + '</b>';
+    return h + ' · ' + roleWord(u, F1) + ' · Lực <b>' + p.suc + '</b>';
   }
   /* Founder 03/12 tối: đánh 3-3 4-4 5-5 6-6 A-A 2-2 tưởng 6 đôi thông, trò tính Rác ×1 mà chỉ báo bằng dòng nhỏ lúc chạm ô.
      Chọn bộ trông như Đôi Thông (toàn đôi) hoặc Sảnh (số khác nhau, liền) mà thành Rác thì nhắc ngay vì sao, và phần tách ra được. */
@@ -2700,13 +2724,13 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (!p.bu && u.bien) b.push('BIẾN ' + bhTen(u).toUpperCase());
     if (de) { const g = de.w.side === 'giac' ? de.w : de.l, gu = V.giac[g.cell], ten = gu ? phNgan(gu.cards) : ''; if (de.w.side === 'ta') b.push((de.chat ? 'CHẶT ' : 'ĐÈ ') + ten); else { b.push((de.chat ? 'BỊ CHẶT' : 'THUA') + (ten ? ' ' + ten : '')); col = '#ff5a4a'; } }
     else if (hoa) b.push('HOÀ');
-    b.push(vaiNgan(u, p.Fm), 'SỨC ' + p.suc);
+    b.push(vaiNgan(u, p.Fm), 'LỰC ' + p.suc);
     if (S.pvCham === c && chamLai < 3) b.push('CHẠM LẠI ĐỂ ĐÁNH');
     return { t: b.join(' · '), col };
   }
   function taChu(u) {
     const Fm = V.fm.ta, g = Fm.groups.find((x) => x.cells.includes(u.cell)), he = Math.round(E.multParts(R, u, Fm).m * E.factorOf(R, u, Fm, null).f * 100) / 100;
-    return { t: (g ? theNgan(g) + ' · ' : '') + vaiNgan(u, Fm) + ' · ' + E.linhOf(u) + ' LÍNH ×' + String(he).replace('.', ',') + ' = SỨC ' + E.sucOf(R, u, Fm, null) + (u.bien ? ' · ' + bhTen(u).toUpperCase() : ''), col: '#e8c547' };
+    return { t: (g ? theNgan(g) + ' · ' : '') + vaiNgan(u, Fm) + ' · ' + E.linhOf(u) + ' LÍNH ×' + String(he).replace('.', ',') + ' = LỰC ' + E.sucOf(R, u, Fm, null) + (u.bien ? ' · ' + bhTen(u).toUpperCase() : ''), col: '#e8c547' };
   }
   function renderAct() {
     const F = R.F; S.ve = true;
@@ -2752,7 +2776,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function kickGold() { const el = $('goldBox'); el.classList.remove('kick'); void el.offsetWidth; el.classList.add('kick'); }
   /* ---------- Lord bùng lửa (Founder 03/12 tối: "mỗi lần phé đánh nào có kích hoạt hiệu ứng từ lord, thì lord đó sẽ bùng sáng lên như một ngọn lửa
      theo màu đặc trưng của lord đó như cách balatro tổng kết điểm bài. Hiện tại các lord chỉ đang nằm yên trong trận")
-     Mỗi lần một Lord ra tay, Lord đó bùng một ngọn lửa màu riêng sau lưng kèm chớp pixelfx màu Lord, nhún lên, chữ đóng góp hiện trên đầu ("+4 lính", "+2 hệ số", "×2 Sức", "+1 vàng", "Phản 12"...).
+     Mỗi lần một Lord ra tay, Lord đó bùng một ngọn lửa màu riêng sau lưng kèm chớp pixelfx màu Lord, nhún lên, chữ đóng góp hiện trên đầu ("+4 lính", "+2 hệ số", "×2 Lực", "+1 vàng", "Phản 12"...).
      Nhiều Lord cùng góp thì nối nhau từng nhịp, mỗi nhịp cao hơn một nốt; lúc đặt phé, số Sức ở toán đếm lên theo từng Lord (lính → hệ số → nhân).
      Hình lửa: PixelLab VFX (art/viec/b22b_lord_lua_to.json, nướng ở tools/v10_lord_lua.py), lửa trắng xám tô lại theo màu Lord lúc chạy (luaSheet).
      Chớp sau lưng Lord (sửa lần 9, Founder 03/12 duyệt): pixelfx collect-burst tô màu Lord, mép cứng (tools/v10_pfx.py), thay ánh sáng phủ và vòng chân vẽ bằng mã.
@@ -2800,7 +2824,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     for (const p of E.linhParts(R, cards || u.cards, 'ta')) for (const q of p.plus) if (q.b) lin[q.b] = (lin[q.b] || 0) + q.n;
     if (u) { for (const q of E.multParts(R, u, Fm).P) if (q.b) hs[q.b] = (hs[q.b] || 0) + q.add; for (const q of E.factorOf(R, u, Fm, C || null).P) if (q.b) nh[q.b] = (nh[q.b] || 1) * q.x; }
     return Object.entries(lin).map(([b, n]) => ({ b, k: 'l', n, txt: '+' + n + ' lính' }))
-      .concat(Object.entries(hs).map(([b, n]) => ({ b, k: 'h', n, txt: '+' + vnSo(n) + ' hệ số' })), Object.entries(nh).map(([b, n]) => ({ b, k: 'x', n, txt: '×' + vnSo(n) + ' Sức' })));
+      .concat(Object.entries(hs).map(([b, n]) => ({ b, k: 'h', n, txt: '+' + vnSo(n) + ' hệ số' })), Object.entries(nh).map(([b, n]) => ({ b, k: 'x', n, txt: '×' + vnSo(n) + ' Lực' })));
   }
   // đặt phé: số Sức hiện ở toán (chưa tính Lord) rồi đếm lên theo từng Lord, Lord nào góp thì bùng đúng lúc phần của nó cộng vào; vàng Lord đếm sau. Trả về số nhịp.
   function demSuc(u, cards, x, y, gold) {
@@ -3189,7 +3213,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const laStep = W.cards.length && !W.cardTaken && !W.skipLa, lordStep = !laStep && W.buffs.length && !W.buffTaken && !W.skipLord;
     if (!laStep && !lordStep) { finishReward(); return; }
     const full = R.buffs.length >= E.buffSlots(R);
-    let body = '<div class="thuong-dau">' + vangTo('+' + g.total, tip) + (W.heal ? '<span class="nho">Ngai hồi ' + W.heal + ' máu</span>' : '') + '</div>';
+    let body = '<div class="thuong-dau">' + vangTo('+' + g.total, tip) + (W.heal ? '<span class="nho">Thành hồi ' + W.heal + ' máu</span>' : '') + '</div>';
     body += laStep ? '<h3>Chọn 1 lá thêm vào bộ</h3><div class="hang-to">' + W.cards.map((o, i) => laTo(o, 'data-pc="' + i + '" tabindex="0" role="button"', ' pickable')).join('') + '</div>'
       : '<h3>Chọn 1 Lord</h3>' + (full ? '<p class="nho">Hàng Lord đầy: chọn Lord mới rồi chọn Lord cũ để bán.</p>' : '') + '<div class="hang-to">' + W.buffs.map((id, i) => lordTo(id, 'data-pb="' + i + '" tabindex="0" role="button"', ' pickable')).join('') + '</div>';
     body += '<div class="btns"><button class="btn alt" type="button" id="bSkip">Bỏ qua ›</button><button class="btn alt" type="button" id="bDk">Xem bộ bài</button></div>';
@@ -3214,10 +3238,10 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function openRest() {
     S.reopen = openRest;
     const h0 = Math.min(R.ngaiMax - R.ngai, Math.ceil(R.ngaiMax * CFG.restHeal));
-    scene('lua_trai', 'Lửa trại', '<p class="nho">Ngai ' + R.ngai + ' / ' + R.ngaiMax + ' · chọn một việc</p><div class="lua-chon">' +
-      '<button class="btn lon" type="button" id="bHeal" data-focus' + (h0 ? '' : ' disabled') + '><b>Nghỉ</b><small>' + (h0 ? 'Ngai hồi ' + h0 + ' máu' : 'Ngai đang đầy') + '</small></button>' +
+    scene('lua_trai', 'Lửa trại', '<p class="nho">Thành ' + R.ngai + ' / ' + R.ngaiMax + ' · chọn một việc</p><div class="lua-chon">' +
+      '<button class="btn lon" type="button" id="bHeal" data-focus' + (h0 ? '' : ' disabled') + '><b>Nghỉ</b><small>' + (h0 ? 'Thành hồi ' + h0 + ' máu' : 'Thành đang đầy') + '</small></button>' +
       E.AN_KEYS.map((k) => '<button class="btn alt lon" type="button" data-an="' + k + '" title="' + esc(E.AN[k].mo) + '"><i class="an-mau" style="--ac:' + E.AN[k].col + '"></i><b>Rèn ' + esc(E.AN[k].ten) + '</b><small>' + esc(E.AN[k].mo) + '</small></button>').join('') + '</div>', (p) => {
-      p.querySelector('#bHeal').onclick = () => { const v = E.restHeal(R); sfx('magic'); toast('Ngai hồi ' + v + ' máu'); closePanel(); renderAll(); openMap(); };
+      p.querySelector('#bHeal').onclick = () => { const v = E.restHeal(R); sfx('magic'); toast('Thành hồi ' + v + ' máu'); closePanel(); renderAll(); openMap(); };
       p.querySelectorAll('[data-an]').forEach((b) => { b.onclick = () => deckPicker('Đóng ' + E.AN[b.dataset.an].ten + ' lên lá nào?', (id) => { E.restStamp(R, id, b.dataset.an); sfx('chime'); toast('Đóng ' + esc(E.AN[b.dataset.an].ten) + ' lên ' + E.ten(id)); closePanel(); renderAll(); openMap(); }, openRest); });
     }, 'gon');
     if (S.auto) setTimeout(() => { if (R.phase === 'rest') { E.botRest(R); closePanel(); renderAll(); openMap(); } }, 700 / S.speed);
@@ -3308,7 +3332,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     S.traiNo = 0; S.sel = []; S.pick = null; S.floats = []; S.vfx = []; S.hen = []; S.tally = null; R.buffs.forEach((id, k) => hen(0.4 + k * 0.2, () => luaSheet(id)));   /* tô sẵn lửa các Lord đang có, mỗi Lord một nhịp (mỗi lần ~5 ms, đỡ khựng lúc bùng đầu) */ clearGore(); S.pv = null; S.hover = -1; S.pop = {}; S.rise = {}; S.tran = false;
     V = null; snapshot(false);
     const F = R.F, D = F.def;
-    const wa = R.act === 1 && D.kind !== 'thao' ? 1 : 0; if (S.worldAct !== wa) { S.worldAct = wa; paintWorld(); }   // ải 2: nền cỏ khô, vạt bùn
+    const wa = R.act === 1 && D.kind !== 'thao' ? 1 : 0; const ng = E.tienTuyenN(R); if (S.worldAct !== wa || S.worldNG !== ng) { S.worldAct = wa; S.worldNG = ng; paintWorld(); }   // ải 2: nền cỏ khô, vạt bùn
     S.storm = D.kind === 'boss' || !!D.elite || Math.random() < 0.25; S.rain = null; S.thunderAt = S.t + 2.5; S.flash = 0;
     play('bai_xao', { vol: 0.5 }); play('tu_va', { vol: 0.55, at: 0.5 });
     for (const u of V.giac) if (live(u)) { u.ou = 5; moveTo(u, 0, 0, 1.2); }
@@ -3413,7 +3437,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     sfx('lose'); play('than_khoc', { vol: 0.6, at: 1.2 });
     const L = R.stats.lostAt, n = R.map.nodes[R.pos], F = R.F;
     const left = F ? (F.thanh.kind === 'boss' ? 'Giáp trùm còn ' : 'Trại giặc còn ') + Math.max(0, Math.round(F.thanh.hp)) + ' / ' + F.thanh.max : '';
-    panel('<h2>Ngai sụp</h2><p>Thành thất thủ ở ải ' + (L.act + 1) + ' (' + esc(E.ACTS[L.act].ten) + '), bước ' + (n.id === 'B' ? 'trùm' : n.f + 1) + ', ' + TYPE[L.type].toLowerCase() + ', lượt ' + F.turn + '. ' + left + '.</p>' +
+    panel('<h2>Thành sụp</h2><p>Thất thủ ở ải ' + (L.act + 1) + ' (' + esc(E.ACTS[L.act].ten) + '), bước ' + (n.id === 'B' ? 'trùm' : n.f + 1) + ', ' + TYPE[L.type].toLowerCase() + ', lượt ' + F.turn + '. ' + left + '.</p>' +
       '<p>Đã đánh ' + R.stats.fights + ' trận · đè, chặt ' + R.stats.de + ' lần · ' + R.buffs.length + ' Lord · bộ ' + R.deck.length + ' lá.</p><div class="btns"><button class="btn" type="button" id="bNew2" data-focus>Chuyến mới</button><button class="btn alt" type="button" id="bMap2">Xem bản đồ</button></div>', (p) => {
       p.querySelector('#bNew2').onclick = () => { closePanel(); newRun(); };
       p.querySelector('#bMap2').onclick = () => { openMap(); };
@@ -3421,7 +3445,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   }
   function winRun() {
     sfx('win');
-    panel('<h2>Giữ được thành!</h2><p>Qua cả 3 ải, ' + R.stats.fights + ' trận, đè và chặt ' + R.stats.de + ' lần. Ngai còn ' + R.ngai + ' / ' + R.ngaiMax + ' máu, ¤ ' + R.gold + ' vàng.</p><p>Lord: ' + (R.buffs.map((b) => esc(E.BUFFS[b].ten)).join(', ') || 'không có') + '. Bộ bài ' + R.deck.length + ' lá.</p>' +
+    panel('<h2>Giữ được thành!</h2><p>Qua cả 3 ải, ' + R.stats.fights + ' trận, đè và chặt ' + R.stats.de + ' lần. Thành còn ' + R.ngai + ' / ' + R.ngaiMax + ' máu, ¤ ' + R.gold + ' vàng.</p><p>Lord: ' + (R.buffs.map((b) => esc(E.BUFFS[b].ten)).join(', ') || 'không có') + '. Bộ bài ' + R.deck.length + ' lá.</p>' +
       '<div class="btns"><button class="btn" type="button" id="bNew2" data-focus>Chuyến mới</button></div>', (p) => { p.querySelector('#bNew2').onclick = () => { closePanel(); newRun(); }; });
   }
 
@@ -4005,8 +4029,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const coTa = k && !grp ? cung(R.F.ta, V.fm.ta).length : 0, can = k && !grp ? cung(R.F.giac, V.fm.giac).filter((x) => x === u || E.soLa(x, u) > 0).length - coTa : 0;   // cần mấy phé cùng loại trong làn để tới lượt gặp toán này
     const chu = p && p.how === 'da' ? { t: p.chat ? 'ĐÃ BỊ CHẶT' : 'ĐÃ BỊ ĐÈ', col: XAM }
       : p ? { t: (p.how === 'chat' ? 'CHẶT BẰNG ' : 'ĐÈ BẰNG ') + phNgan(p.cs), col: '#e8c547' }
-      : grp ? { t: grp.type === 'dt' ? 'CHẶT THẾ: CẦN ' + (grp.cells.length === 3 ? 'TỨ QUÝ' : '4 ĐÔI THÔNG') : 'KHÔNG ĐÈ ĐƯỢC: ĐÁNH BẰNG SỨC', col: XAM }
-      : !k ? { t: 'KHÔNG ĐÈ ĐƯỢC: ĐÁNH BẰNG SỨC', col: XAM }
+      : grp ? { t: grp.type === 'dt' ? 'CHẶT THẾ: CẦN ' + (grp.cells.length === 3 ? 'TỨ QUÝ' : '4 ĐÔI THÔNG') : 'KHÔNG ĐÈ ĐƯỢC: ĐÁNH BẰNG LỰC', col: XAM }
+      : !k ? { t: 'KHÔNG ĐÈ ĐƯỢC: ĐÁNH BẰNG LỰC', col: XAM }
       : !(R.F.plays > 0) ? { t: 'HẾT LƯỢT ĐÁNH', col: XAM }
       : can > 1 ? { t: 'MẠNH GẶP MẠNH: CẦN ' + (coTa ? 'THÊM ' : '') + can + ' ' + loaiChu(u).toUpperCase() + ' CÙNG LÀN', col: XAM }   // làn có toán cùng loại mạnh hơn: phé của bạn gặp toán đó trước
       : { t: 'TAY CHƯA CÓ ' + loaiChu(u).toUpperCase() + ' > ' + E.ten(E.topOf(u)), col: XAM };
@@ -4081,7 +4105,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       const [x, y] = squadTop(u);
       const kh = D_KHOA ? khoaNhan(u) : null, mo = !!kh && on;   // đang chạm: nhãn mở đủ lá
       const r = add(kh && !mo ? kh.cards : u.cards, x, y - 6, on || m || gy ? 1 : selOn ? 0.5 : AG, on ? '#f0ecdc' : m ? m.col : gy ? '#e8c547' : null, m, kG); r.lane = L; r.cell = u.cell; r.dau = front[L] === u; r.tag = kh; r.dut = !on && !m && !!gy;
-      if (mo) { r.moRa = true; r.suc = 'SỨC ' + E.sucOf(R, u, V.fm.giac, null); const gi = S.goi && S.goi.V === V && S.goi.cell === u.cell ? S.goi.chu : null; if (gi && !r.mt) { r.goiT = gi; r.mt = fsM + kG; } }
+      if (mo) { r.moRa = true; r.suc = 'LỰC ' + E.sucOf(R, u, V.fm.giac, null); const gi = S.goi && S.goi.V === V && S.goi.cell === u.cell ? S.goi.chu : null; if (gi && !r.mt) { r.goiT = gi; r.mt = fsM + kG; } }
     }
     ctx.font = Math.round(11 * kG * 1.15) + 'px VT323, monospace';
     for (const r of rows) if (r.tag) {   // Đ1: ô chữ loại phé đứng trước lá; nhãn đang mở giữ chỗ ô chữ như lúc gọn, lá trượt ra bên phải
@@ -4345,7 +4369,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
         at(t, () => { toward(HOME, 2.4, 0.4); const u = U(); if (u) bhSwing(u, 0.4); camOn(HOME, 1.1, 1.4); });
         at(t + 0.4, () => {
           const [kx, ky] = iso(...HOME); vfx('huc', kx - 24 * dir, ky - 6, { lay: 'sp', fl: dir < 0 }); vfx('bui_tuong', kx - 20 * dir, ky + 8, { lay: 'sp' }); hitIt(thanh);
-          S.hs = Math.max(S.hs, 0.1); S.wf = Math.max(S.wf, 0.35); S.shake = Math.max(S.shake, 10); float(kx, ky - 140, dir > 0 ? 'HÚC TRẠI' : 'XE GIẶC HÚC NGAI', dir > 0 ? '#ffd27a' : '#ff8a7a', 22, 1.6); play('no_lon', { vol: 0.55 }); play('tuong_trung', { vol: 0.7 });
+          S.hs = Math.max(S.hs, 0.1); S.wf = Math.max(S.wf, 0.35); S.shake = Math.max(S.shake, 10); float(kx, ky - 140, dir > 0 ? 'HÚC TRẠI' : 'XE GIẶC HÚC THÀNH', dir > 0 ? '#ffd27a' : '#ff8a7a', 22, 1.6); play('no_lon', { vol: 0.55 }); play('tuong_trung', { vol: 0.7 });
         });
         t += 0.4;
       }
@@ -4827,14 +4851,14 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const L = CFG.luat, sw = (k, v, label) => '<button class="btn ' + (L[k] === v ? 'gold' : 'alt') + '" type="button" data-k="' + k + '" data-v="' + v + '">' + label + '</button>';
     return '<h2>Luật bản thử 10 · Dàn Binh 2</h2>' +
       '<p><b>Thao Trường:</b> chuyến đầu tiên mở bằng trận tập 5 lượt, mỗi bước làm một việc. <button class="btn alt" type="button" id="bThaoLai">Chơi lại Thao Trường</button></p>' +
-      '<p><b>Chuyến đi:</b> 3 ải, mỗi ải là bản đồ rẽ nhánh 8 bước rồi tới trùm. Ngai ' + R.ngaiMax + ' máu giữ qua mọi trận; Ngai về 0 là thua chuyến. Chợ, <b>Lord</b> (lá buff, đứng trên bệ cạnh Ngai), Chiếu chỉ, ấn, lửa trại, vàng như bản 7.</p>' +
+      '<p><b>Chuyến đi:</b> 3 ải, mỗi ải là bản đồ rẽ nhánh 8 bước rồi tới trùm. Thành ' + R.ngaiMax + ' máu giữ qua mọi trận; Thành về 0 là thua chuyến. Chợ, <b>Lord</b> (lá buff, đứng trên bệ cạnh Thành), Chiếu chỉ, ấn, lửa trại, vàng như bản 7.</p>' +
       '<p><b>Một lượt:</b> giặc ra phé trước, binh đoàn đứng bên kia bãi theo làn. Bấm binh đoàn để xem phé của nó. Bạn rút đủ ' + CFG.handSize + ' lá, đánh tối đa <b>3 tay</b>, mỗi tay một phé vào <b>một ô đá trống</b>, rồi bấm <b>Kết lượt</b>. <b>Đổi bài: ' + CFG.discards + ' lần cho cả trận</b>, không hồi mỗi lượt; chỉ Lord hay Chiếu chỉ mới thêm lượt đổi.' +
       ' Không đánh lá vào ô đã có quân, trừ <b>Rác</b> (từ 2 lá): Rác chỉ đổ vào ô <b>Rác</b> hoặc <b>Rác lẻ</b> để <b>bù lính</b> (thêm lính bằng số trên lá), phé giữ nguyên. Các lá đổ vào phải <b>khác số nhau và khác số mọi lá trong ô</b>, để không ghép lậu thành Đôi. Lá lẻ không đổ vào ô nào đã có quân.</p>' +
-      '<p><b>Sức = Lính × Hệ số.</b> Lính mỗi lá: lá 3 là 3 … J 11, Q 12, K 13, A 14, Heo (lá 2) 15.</p>' +
+      '<p><b>Lực = Lính × Hệ số.</b> Lính mỗi lá: lá 3 là 3 … J 11, Q 12, K 13, A 14, Heo (lá 2) 15.</p>' +
       '<table><tr><th>Phé đánh một lần vào một ô</th><th>Vai</th><th>Hệ số</th></tr><tr><td>Rác (1 lá, hoặc lá không thành phé)</td><td>Công</td><td>1</td></tr><tr><td>Đôi</td><td><b>Thủ</b>, đỡ ×' + CFG.def.thu + '</td><td>2</td></tr>' +
       '<tr><td>Sám</td><td>Công</td><td>3</td></tr><tr><td>Sảnh Nhỏ 3–4 lá</td><td>Công</td><td>4</td></tr><tr><td>Sảnh Lớn 5 lá · Thùng</td><td>Công</td><td>5</td></tr><tr><td>Tứ Quý (4 lá một lần)</td><td>Công</td><td>8</td></tr>' +
       '<tr><td>Sảnh Rồng (từ 6 lá)</td><td>Công, mọi toán khác +' + CFG.the.rongDoi + ' hệ số</td><td>8</td></tr><tr><td>Đôi Thông (từ 3 đôi) · Thùng Phá Sảnh</td><td>Công siêu sát thương</td><td>10</td></tr></table>' +
-      '<p><b>Phé biến hình</b> (đánh <b>một lần vào một ô</b>): toán biến thành một hình lớn, đánh theo cách riêng. Hệ số, đè, chặt giữ như phé gốc. <b>Giặc cũng biến hình</b> từ trận trùm ải 2 trở đi (hình lật quay về phía ta, đích cuối là Ngai).</p><ul>' +
+      '<p><b>Phé biến hình</b> (đánh <b>một lần vào một ô</b>): toán biến thành một hình lớn, đánh theo cách riêng. Hệ số, đè, chặt giữ như phé gốc. <b>Giặc cũng biến hình</b> từ trận trùm ải 2 trở đi (hình lật quay về phía ta, đích cuối là Thành).</p><ul>' +
       Object.keys(E.BIEN).map((k) => { const B = E.BIEN[k]; return '<li><b>' + esc(B.phe) + ' → ' + esc(B.ten) + '</b>' + (k === 'khong_tuong' ? ' (3–7 Khổng Binh Xương, 8–J Khổng Kỵ, Q–A Khổng Vương)' : '') + ': ' + esc(B.mo) + '</li>'; }).join('') + '</ul>' +
       '<p><b>Tới trắng</b> (thắng ngay trận: giặc bị quét, Trại sụp, thêm ' + CFG.gold.toiTrang + ' vàng, mời chọn 1 Lord; giặc không bao giờ tới trắng): Vây Thành, Tứ Heo; đánh <b>một lần vào một ô đá trống</b>: <b>Năm Đôi Thông</b> trở lên (5 đôi liền số); và <b>Rồng</b>.</p>' +
       '<p><b>Rồng 3→A:</b> một dải Sảnh dàn binh trên một đường (3 hoặc 4 ô liền, mỗi ô một Sảnh <b>tối đa 5 lá</b> hoặc một Rác lẻ; Sảnh từ 6 lá không ghép dàn binh nên 2 ô không thành rồng) đủ 12 số từ 3 tới A, các ô nối <b>đúng thứ tự số</b>; hoặc Sảnh 12 lá đánh một lần vào một ô. Rồng theo chất của lá A: ' +
@@ -4842,22 +4866,22 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       CFG.rongTrum.slice(0, 3).map((x) => Math.round(x * 100) + '%').join(' / ') + ' giáp trùm, trận đánh tiếp.</p>' +
       '<p><b>Dàn binh</b> (các ô liền nhau trên một đường thẳng: cùng hàng hoặc cùng làn; số nối thành dãy liền, không trùng, không có Heo):</p><ul>' +
       '<li><b>Đôi Thông dàn binh</b>: từ 3 ô Đôi. Thuần thủ, mỗi ô đỡ ×' + CFG.def.dt + ' (đủ 4 ô ×' + CFG.def.dt4 + '). Trên bàn thành <b>tường thành</b>.</li>' +
-      '<li><b>Dải Sảnh</b>: ô Rác lẻ (1 lá) và ô Sảnh nối thành sảnh từ 3 số. Vừa đánh đủ Sức vừa đỡ ×' + CFG.def.sanh + '. Dải 5 số +' + CFG.the.lon + ' hệ số; từ 6 số +' + CFG.the.rong + ' hệ số và đỡ ×' + CFG.def.rong + '. Trên bàn thành <b>tháp cung</b>.</li>' +
+      '<li><b>Dải Sảnh</b>: ô Rác lẻ (1 lá) và ô Sảnh nối thành sảnh từ 3 số. Vừa đánh đủ Lực vừa đỡ ×' + CFG.def.sanh + '. Dải 5 số +' + CFG.the.lon + ' hệ số; từ 6 số +' + CFG.the.rong + ' hệ số và đỡ ×' + CFG.def.rong + '. Trên bàn thành <b>tháp cung</b>.</li>' +
       '<li><b>Sám Thông dàn binh</b> <i>(đang thử)</i>: từ 3 ô Sám liền nhau, số nối liền <b>đúng thứ tự</b>. Công, +' + CFG.the.sam + ' hệ số (đủ 4 ô +' + CFG.the.sam4 + '), <b>phá thủ</b>: đòn bỏ qua hệ số đỡ của toán bị đánh (Ấn Sắt vẫn tính). Không tính vào tổng giáp. Trên bàn thành <b>Sàng Nỏ</b>.</li>' +
       '<li>Toán dàn binh <b>không đè và không bị đè</b>, nhưng thế Đôi Thông vẫn bị <b>chặt</b> (xem dưới). Công trình vẫn sinh quân đứng trước.</li>' +
       '<li><b>Giặc cũng dàn binh</b>: đặt phé nối dài thế của mình; từ ải 2 có đợt mở bằng thế dựng sẵn (Đôi Thông, dải Sảnh, ải 3 có cả Sám Thông). Thế của giặc mạnh như của ta.</li></ul>' +
-      '<p><b>Kết lượt.</b> Bước 1, <b>đè</b> theo Tiến Lên: cùng làn, cùng phé, cùng số lá thì so lá cao nhất, bằng thì so lá cao nhì, rồi lá kế (số trước, chất sau ♠ < ♣ < ♦ < ♥); toán nhỏ bị diệt ngay, toán đè không mất lính và hiệp đó không đánh thêm. Mỗi bên một bộ bài nên hai phé có thể <b>trùng hệt</b>: khi đó <b>không ai đè</b> (chữ HOÀ), hai toán đánh nhau bằng Sức; riêng toán ta có <b>Lord góp</b> (Lord bùng cho toán: cộng lính, hệ số, nhân Sức) hoặc có <b>lá ấn</b> (lá lấp lánh) thì <b>ta đè</b>. Trong một làn, <b>toán mạnh nhất mỗi bên gặp nhau trước</b>, rồi tới toán mạnh nhì: toán lớn đứng sau không bị toán nhỏ đứng trước giành mất lượt đè.</p>' +
+      '<p><b>Kết lượt.</b> Bước 1, <b>đè</b> theo Tiến Lên: cùng làn, cùng phé, cùng số lá thì so lá cao nhất, bằng thì so lá cao nhì, rồi lá kế (số trước, chất sau ♠ < ♣ < ♦ < ♥); toán nhỏ bị diệt ngay, toán đè không mất lính và hiệp đó không đánh thêm. Mỗi bên một bộ bài nên hai phé có thể <b>trùng hệt</b>: khi đó <b>không ai đè</b> (chữ HOÀ), hai toán đánh nhau bằng Lực; riêng toán ta có <b>Lord góp</b> (Lord bùng cho toán: cộng lính, hệ số, nhân Lực) hoặc có <b>lá ấn</b> (lá lấp lánh) thì <b>ta đè</b>. Trong một làn, <b>toán mạnh nhất mỗi bên gặp nhau trước</b>, rồi tới toán mạnh nhì: toán lớn đứng sau không bị toán nhỏ đứng trước giành mất lượt đè.</p>' +
       '<table><tr><th>Hàng chặt</th><th>Chặt được</th></tr><tr><td>Ba Đôi Thông (một ô)</td><td>Heo lẻ</td></tr><tr><td>Tứ Quý</td><td>Heo lẻ, Đôi Heo, Ba Đôi Thông, <b>cả thế Đôi Thông dàn binh 3 ô</b></td></tr>' +
       '<tr><td>Bốn Đôi Thông trở lên (một ô)</td><td>Heo lẻ, Đôi Heo, Ba Đôi Thông, Tứ Quý, thế 3 ô, thế 4 ô có lá cao nhất nhỏ hơn</td></tr><tr><td>Khổng Tướng (Tứ Quý biến hình)</td><td>mọi thứ chặt được trong làn</td></tr></table>' +
-      '<p>Bước 2, <b>tổng kết bằng Sức</b>: toán Công đánh bằng đúng Sức, hàng đầu đỡ trước; toán Thủ không đánh, 1 Sức đỡ 2 đòn. Đòn dư dạt sang làn gần nhất còn quân; hết sạch quân thì vào thành.</p>' +
-      '<p><b>Trên màn hình:</b> ô dưới trái là tổng sát thương (Sức các toán Công), tổng giáp (sức đỡ của toán Thủ và dàn binh) và máu Ngai. Chọn lá rồi rê lên ô đá: ô sáng vàng, thế dàn binh sẽ ghép sáng theo, binh đoàn giặc sẽ bị đè hiện chữ ĐÈ. Bấm ô của mình để xem các lá trên đầu.</p>' +
+      '<p>Bước 2, <b>tổng kết bằng Lực</b>: toán Công đánh bằng đúng Lực, hàng đầu đỡ trước; toán Thủ không đánh, 1 Lực đỡ 2 đòn. Đòn dư dạt sang làn gần nhất còn quân; hết sạch quân thì vào Thành.</p>' +
+      '<p><b>Trên màn hình:</b> ô dưới trái là tổng sát thương (Lực các toán Công), tổng giáp (lực đỡ của toán Thủ và dàn binh) và máu Thành. Chọn lá rồi rê lên ô đá: ô sáng vàng, thế dàn binh sẽ ghép sáng theo, binh đoàn giặc sẽ bị đè hiện chữ ĐÈ. Bấm ô của mình để xem các lá trên đầu.</p>' +
       '<h3>Ba câu luật đang thử (đổi ngay được)</h3>' +
       '<p>Thứ tự số khi dàn binh: ' + sw('thuTu', 'A', 'A · không cần thứ tự') + ' ' + sw('thuTu', 'B', 'B · đúng thứ tự') + '</p>' +
-      '<p>Tổng kết bằng Sức: ' + sw('tongKet', 'hiep', 'mỗi hiệp') + ' ' + sw('tongKet', 'cuoi', 'cuối trận (giữa trận chỉ đè, chặt)') + '</p>' +
+      '<p>Tổng kết bằng Lực: ' + sw('tongKet', 'hiep', 'mỗi hiệp') + ' ' + sw('tongKet', 'cuoi', 'cuối trận (giữa trận chỉ đè, chặt)') + '</p>' +
       '<p>Rác bù lính: ' + sw('racBu', true, 'có') + ' ' + sw('racBu', false, 'không') + '</p>' +
       '<p>Số lá chia: ' + [13, 8].map((n) => '<button class="btn ' + (CFG.handSize === n ? 'gold' : 'alt') + '" type="button" data-tay="' + n + '">' + n + ' lá' + (n === 8 ? ' (bộ cân cũ)' : '') + '</button>').join(' ') + ' <span class="muted">đổi là mở chuyến mới, giặc mạnh yếu theo số lá</span></p>' +
       '<p><b>Phím:</b> 1–9 chọn lá, Space kết lượt, D đổi, Esc bỏ chọn, M bản đồ.</p>' +
-      '<p class="muted">Bản thử: bản đồ, ô đá, rừng, phế tích, tường, tháp, lính, Ngai vẽ bằng PixelLab; hình nhân và lá bài của bản 3. Lá Lord, mốc bản đồ, tường một ô, mảnh phanh thây cắt từ lính đều là hình PixelLab. Lối mòn trên bản đồ, vũng và giọt máu, viền ô, khung chọn chặng, tối mép, vệt tên, khiên là hình tạm vẽ bằng mã. Âm thanh tạo bằng mã. Hiệu ứng Lord bùng, đồng vàng, sao nổ lúc đè, vòm đỡ: pixelfx (giấy phép MIT, © 2026 Patch, © 2026 Hugo Duprez · Sprite Fusion).</p>' +
+      '<p class="muted">Bản thử: bản đồ, ô đá, rừng, phế tích, tường, tháp, lính, Thành vẽ bằng PixelLab; hình nhân và lá bài của bản 3. Lá Lord, mốc bản đồ, tường một ô, mảnh phanh thây cắt từ lính đều là hình PixelLab. Lối mòn trên bản đồ, vũng và giọt máu, viền ô, khung chọn chặng, tối mép, vệt tên, khiên là hình tạm vẽ bằng mã. Âm thanh tạo bằng mã. Hiệu ứng Lord bùng, đồng vàng, sao nổ lúc đè, vòm đỡ: pixelfx (giấy phép MIT, © 2026 Patch, © 2026 Hugo Duprez · Sprite Fusion).</p>' +
       '<div class="btns"></div>';
   }
   /* Luật (Founder 03/12: không bảng nào phải trượt): nội dung đổ vào các trang bằng cột CSS rộng đúng bề ngang bảng, cao đúng chỗ còn lại,
