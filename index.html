@@ -94,9 +94,6 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
   background: linear-gradient(180deg, rgba(8, 6, 12, 0), rgba(8, 6, 12, .62) 46%, rgba(8, 6, 12, .86)); }
 .bottom > * { pointer-events: auto; }
 .bottom.off, .bottom.off > *, .bottom.off .row3 > * { visibility: hidden; pointer-events: none; }
-.hint { justify-self: center; margin: 0; padding: 2px 10px; max-width: min(820px, 100%); font-size: 13px; color: var(--bone-2); text-align: center; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
-.hint b { color: var(--gold); font-weight: 600; }
-.hint .bad { color: #ff8a6a; } .hint .vang { color: var(--gold); }
 .row3 { display: grid; grid-template-columns: minmax(150px, auto) minmax(0, 1fr) auto; gap: 14px; align-items: end; pointer-events: none; }
 .row3 > * { pointer-events: auto; }
 .sums { display: grid; gap: 2px; padding: 6px 12px 6px 8px; background: rgba(10, 8, 14, .78); border: 2px solid var(--ink); box-shadow: inset 0 0 0 1px var(--stone-2); }
@@ -168,8 +165,14 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
 .mine .slot { display: grid; gap: 3px; justify-items: center; }
 .mine .slot button { font: 15px/1 var(--f-px); padding: 2px 6px; background: var(--stone); border: 1px solid var(--stone-3); color: var(--bone-2); cursor: pointer; }
 .mine .slot button:hover { color: var(--gold); border-color: var(--gold); }
-.deck { display: flex; flex-wrap: wrap; gap: 6px 4px; padding-top: 4px; }
-.deck .card { --cs: .8; }
+/* bộ bài trong bảng (03/12): bốn hàng theo chất, lá chồng mép cho vừa bề ngang; --dcs (cỡ lá) và --ov (chồng mép) do vuaBo() tính */
+.deck { display: grid; gap: 5px; padding-top: 6px; justify-items: start; }
+.deck-hang { display: flex; }
+.deck .card { --cs: var(--dcs, .8); }
+.deck-hang .card + .card { margin-left: var(--ov, 4px); }
+.deck-hang .card:hover, .deck-hang .card:focus-visible, .deck-hang .card.chon { z-index: 2; }
+.bo-dau { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
+.bo-dau h2 { margin: 0; } .bo-dau .btns { margin-left: auto; }
 .deck.pick .card:hover { transform: translateY(-4px); filter: drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)); }
 .deck.pick .card.chon { transform: translateY(-6px); filter: drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)) drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)); }   /* lá đã chọn (Cối Xay Đổ: chọn nhiều lá) */
 .opts { display: grid; gap: 8px; margin: 10px 0; }
@@ -219,7 +222,6 @@ canvas, .px { image-rendering: pixelated; image-rendering: crisp-edges; }
  html.hep .btns { flex-wrap: nowrap; }
  html.hep .btn { padding: 7px 10px; }
  html.hep .btn.end { padding: 9px 16px; font-size: 16px; }
- html.hep .hint { font-size: 12px; }
  html.hep .offer { width: calc(50% - 5px); }
  html.hep .panel { padding: 12px 12px; } html.hep .panel h2 { font-size: 24px; }
  html.hep .toast { top: calc(36 * var(--vh)); }
@@ -242,7 +244,6 @@ html.thap .stat { font-size: 16px; padding: 1px 6px; }
 html.thap .decrees span { font-size: 13px; }
 html.thap .info { top: 52px; max-height: calc(100% - 150px); font-size: 12px; width: min(260px, calc(36 * var(--vw))); left: max(8px, var(--sal)); right: auto; }
 html.thap .bottom { gap: 2px; padding-top: 10px; padding-bottom: max(4px, var(--sab)); }
-html.thap .hint { font-size: 11px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
 html.thap .row3 { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
 html.thap .mid { grid-column: auto; grid-row: auto; justify-self: stretch; }   /* giãn hết cột (trước: center, cột co theo tay bài, sau mỗi trận lá bị thu nhỏ vì đo lúc thanh quân hẹp) */
 html.thap .hand { padding-top: 15px; min-height: calc(74px * var(--cs) + 15px); }
@@ -272,14 +273,17 @@ html.thap .info-the { grid-template-columns: 78px 1fr; }
 .rmap { position: relative; width: 100%; margin: 4px auto 0; }
 .rmap img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); box-shadow: inset 0 0 0 1px var(--stone-2); }
 .rmap svg { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
-.rmap .e.open { fill: none; stroke: var(--gold); stroke-width: 3; stroke-dasharray: 4 5; animation: dash 0.9s linear infinite; }
-@keyframes dash { to { stroke-dashoffset: -18; } }
-.rmap .n .ring { fill: none; stroke: none; }
+.rmap .e.open { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 3 5; opacity: .85; animation: dash 1.1s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -16; } }
+/* Founder 03/12: vòng chọn chặng là bốn góc khung thoi mảnh theo nền mốc (khungChon), thở chậm; chặng đang đứng đã có lính nhỏ nên bỏ vòng */
 .rmap .n .hitz { fill: transparent; }
 .rmap .n.can { cursor: pointer; outline: none; }
-.rmap .n.can .ring { stroke: var(--gold); stroke-width: 2.5; animation: pulse 1.1s ease-in-out infinite; }
-.rmap .n.can:hover .ring, .rmap .n.can:focus-visible .ring { stroke: #fff0a0; fill: rgba(232, 197, 71, .18); }
-.rmap .n.cur .ring { stroke: var(--bone); stroke-width: 2; stroke-dasharray: 3 3; }
+.rmap .n .nen { fill: none; stroke: none; }
+.rmap .n .ring { fill: none; stroke: #e8c547; stroke-width: 1.6; stroke-linejoin: miter; stroke-linecap: square; animation: tho 1.8s ease-in-out infinite; filter: drop-shadow(0 0 2px rgba(255, 200, 80, .55)); }
+@keyframes tho { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.rmap .n.can:hover .ring, .rmap .n.can:focus-visible .ring { stroke: #fff0a0; stroke-width: 2; animation: none; opacity: 1; }
+.rmap .n.can:hover .nen, .rmap .n.can:focus-visible .nen { fill: rgba(255, 224, 138, .1); }
+@media (prefers-reduced-motion: reduce) { .rmap .n .ring { animation: none; opacity: .85; } }
 .legend img.ico.moc { width: auto; height: 34px; }
 html.thap .legend img.ico.moc { height: 24px; } html.thap .legend { font-size: 15px; margin: 2px 0 4px; }
 
@@ -428,7 +432,6 @@ html.thap .tools { gap: 3px; }
 .thao::after { content: ''; display: block; clear: both; }
 .thao.lac { animation: thaoLac .32s; }
 @keyframes thaoLac { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-html.thao-on .hint { visibility: hidden; }   /* đang tập: lời gợi ý chung nhường chỗ cho ô hướng dẫn, đỡ chữ */
 .card.thao-la { box-shadow: 0 0 0 3px var(--gold), 0 0 14px 2px rgba(255, 210, 90, .8); animation: thaoNhay 1s steps(2) infinite; z-index: 2; }
 .btn.thao-nut { animation: thaoNut 1s steps(2) infinite; }
 @keyframes thaoNhay { 50% { box-shadow: 0 0 0 3px rgba(232, 197, 71, .35), 0 0 4px 0 rgba(255, 210, 90, .2); } }
@@ -470,6 +473,46 @@ html.bangbai .tc, html.bangbai .sums { display: none; }
 html.bangbai .row3, html.bangbai.thap .row3, html.bangbai.hep .row3 { grid-template-columns: minmax(0, 1fr) auto; }
 html.bangbai.hep:not(.thap) .act { grid-column: 2; grid-row: 2; }
 
+/* Founder 03/12: bỏ dòng gợi ý dưới bãi; hết tay đánh thì nút Kết lượt sáng nhịp thay cho chữ "Hết tay đánh" */
+.btn.end.nhac { animation: nhacKet 1.3s ease-in-out infinite; }
+@keyframes nhacKet { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 80, 0); } 50% { box-shadow: 0 0 0 3px rgba(255, 200, 80, .75), 0 0 14px rgba(255, 170, 60, .6); } }
+#toast .bad { color: #ff8a6a; } #toast .vang { color: var(--gold); }
+
+/* ---------- 03/12 · mọi bảng lọt màn, không trượt (vuaBang trong ui.js) ---------- */
+.map-dau { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 18px; }
+.map-dau h2 { margin: 0; } .map-dau .legend { margin: 2px 0 4px; }
+/* chợ: vàng, Lord đang có, nút một hàng; hàng hoá một hàng ngang */
+.canh.cho .cho-dau { gap: 8px 14px; }
+.canh.cho .cho-dau .btns { margin-left: auto; flex-wrap: wrap; }
+.canh.cho .hang-to.cho { flex-wrap: nowrap; gap: 8px; }
+.mua .lord-cho, .mua .ten-cho { display: none; }
+.mua[data-xem] { cursor: help; }
+/* gon1: bớt chữ phụ và khoảng cách */
+.panel.gon1 .la-to .ten-quan, .panel.gon1 .la-to .an-mo, .panel.gon1 .canh.cho .lord-to .mo, .panel.gon1 .canh.cho .chieu span { display: none; }
+.panel.gon1 .hang-to { gap: 6px; } .panel.gon1 .canh { gap: 8px; } .panel.gon1 .canh-hinh img { width: 128px; height: 128px; }
+.panel.gon1 .lord-to .mo { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+/* gon2: lá trong bảng nhỏ một bậc (lá ×k thay vì ×(k+1)), giấu cảnh minh hoạ bên trái */
+.panel.gon2 .la-to { width: calc(52px * var(--k) + 12px); } .panel.gon2 .la-to .card { --cs: var(--k); }
+.panel.gon2 .canh { grid-template-columns: 1fr; } .panel.gon2 .canh-hinh { display: none; }
+.panel.gon2 .chieu { width: calc(80px * var(--k)); min-height: calc(74px * var(--k)); padding: 6px 4px; }
+/* gon3 (chợ màn hẹp): Lord thành chân dung nhỏ 64 kèm tên, chạm để xem mô tả */
+.panel.gon3 .canh.cho .lord-to { display: none; }
+.panel.gon3 .mua .lord-cho { display: block; width: 64px; height: 64px; image-rendering: pixelated; background: rgba(14, 10, 20, .7); border: 2px solid var(--ink); }
+.panel.gon3 .mua .lord-cho.lat { transform: scaleX(-1); } .panel.gon3 .mua .lord-cho.het { opacity: .35; }
+.panel.gon3 .mua .ten-cho { display: block; font: 13px/1 var(--f-px); color: var(--bone-2); max-width: 72px; text-align: center; }
+.panel.gon3 .cho-dau .lord-nho { width: 40px; height: 40px; }
+/* Luật: sách chia trang */
+.sach { overflow: hidden; margin-top: 6px; }
+.sach-ruot { height: 100%; column-fill: auto; transition: transform .18s ease-out; }
+.sach-ruot table, .sach-ruot li { break-inside: avoid; } .sach-ruot h3 { break-after: avoid; }
+.sach-ruot > p:first-child { margin-top: 0; }
+.sach-nut { align-items: center; margin-top: 6px; } .sach-nut .trang { font: 16px/1 var(--f-px); color: var(--bone-2); min-width: 54px; text-align: center; }
+.sach-nut #bOk { margin-left: auto; }
+/* bảng bán Lord lấy chỗ: hai cột (Lord mới | Lord đang có + nút) */
+.ban-lord { display: flex; gap: 10px 18px; align-items: flex-start; flex-wrap: wrap; }
+.ban-phai { display: grid; gap: 10px; flex: 1 1 220px; min-width: 0; justify-items: start; }
+.ban-phai > p { margin: 0; } .ban-phai .btns { margin: 0; }
+
 </style>
 <div id="app">
 <canvas id="cv" aria-label="Bãi chiến: bấm ô đá để đặt phé, bấm binh đoàn để xem phé của nó"></canvas>
@@ -501,7 +544,6 @@ html.bangbai.hep:not(.thap) .act { grid-column: 2; grid-row: 2; }
   </header>
   <aside class="info box" id="info" aria-live="polite" hidden></aside>
   <footer class="bottom off" id="bottom">
-    <p class="hint" id="hint"></p>
     <div class="row3">
       <div class="sums" aria-label="Quân ta">
         <div class="sum sat" title="Tổng sát thương: cộng Sức mọi toán Công"><img class="ico px" id="icSat" alt=""><b id="nSat">0</b><span>sát thương</span></div>
@@ -1830,7 +1872,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   if (Q.get('tongKet')) CFG.luat.tongKet = Q.get('tongKet') === 'cuoi' ? 'cuoi' : 'hiep';
   if (Q.get('racBu')) CFG.luat.racBu = Q.get('racBu') !== '0';
   if (Q.get('tay') === '8') E.deepAssign(CFG, E.CAN8);   // số lá chia: mặc định 13 (Founder 02/12), ?tay=8 về bộ cân cũ
-  const S = { sel: [], busy: false, speed: +(Q.get('speed') || 1), auto: Q.has('auto'), steps: [], step: null, stepT: 0, t: 0, last: 0,
+  const S = { ve: true, dong: 0, coDi: false, sel: [], busy: false, speed: +(Q.get('speed') || 1), auto: Q.has('auto'), steps: [], step: null, stepT: 0, t: 0, last: 0,
     floats: [], manh: [], corpses: [], hover: -1, pick: null, infoBuff: null, shake: 0, pv: null, pop: {}, rise: {}, kick: {}, goldShown: null, tran: false, tq0: null };
   let R = null, V = null;
   window.__TL8 = S;
@@ -2167,13 +2209,23 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     ROOT.classList.toggle('hep', w < 760); ROOT.classList.toggle('thap', h < 520); ROOT.classList.toggle('rong', w >= 1100 && h >= 700);
   }
   function insets() { const t = $('top'), b = $('bottom'); return { top: Math.max(0, t.offsetTop + t.offsetHeight + 4),   // +4 (trước −4): chừa khe dưới bảng trận để đầu lính hàng giặc cuối không chạm bảng (Founder 02/12 lần 3)
- bottom: Math.max(0, AH() - b.offsetTop - 30) }; }
+ bottom: Math.max(0, AH() - b.offsetTop - 30 + (ROOT.classList.contains('thao-on') ? 26 : 0)) }; }   // Thao Trường: chừa thêm 26 điểm (chỗ dòng gợi ý cũ, bỏ 03/12, và một khe) để ô hướng dẫn bên phải không che toán giặc trên màn thấp
   // Màn hẹp (điện thoại dọc): không ép cả bãi vào bề ngang mà phóng vừa đủ thấy khoảng 640 điểm ảnh bãi, vuốt ngang để xem phần còn lại.
   // Màn vừa (ngang): cả bãi đã lọt khung, vẫn cho kéo dời một ít (Founder 02/12 tối: "map dời tới dời lui được như lúc còn trên điện thoại khung dọc,
   // để người chơi thoải mái để vị trí mà họ muốn nhìn"): ngang ±PAN_R.x, dọc ±PAN_R.y điểm ảnh bãi; chỗ đã dời được nhớ cho các trận sau.
   const PAN = { on: false, cx: FOCUS.x, cy: FOCUS.y, lo: 0, hi: 0, vlo: 0, vhi: 0, che: '' };
   const PAN_R = { x: 170, y: 80 };
   const BB = { g: null, t: null };   // bảng trên bãi: chỗ đang đặt và số đo khung (datBang)
+  // Kích thước các ô HTML đặt theo bãi (thanh máu trên bãi, bảng trận góc phải) đo bằng ResizeObserver khi chúng đổi cỡ, không đọc offsetWidth mỗi khung
+  // (Founder 03/12, 60 khung/giây cả lúc xếp bài: đọc kích thước ngay sau khi tay bài vừa đổi lớp bắt trình duyệt dựng lại trang giữa khung, gây giựt).
+  const KT = {}, RO_KT = window.ResizeObserver ? new ResizeObserver((es) => { for (const e of es) { const t = e.target; KT[t.id] = [t.offsetWidth, t.offsetHeight]; if (t.id === 'tc' || t.id === 'top') BB.tc = null; } BB.g = BB.t = null; S.ve = true; }) : null;
+  const ktOf = (el) => RO_KT ? (KT[el.id] || (KT[el.id] = [el.offsetWidth, el.offsetHeight])) : [el.offsetWidth, el.offsetHeight];
+  if (RO_KT) for (const id of ['bbGiac', 'bbTa', 'tc', 'top']) if ($(id)) RO_KT.observe($(id));
+  function tcRect() {   // khung bảng trận góc trên phải (điểm CSS), nhớ tới khi bảng hay thanh trên đổi cỡ hoặc đổi khổ màn
+    if (BB.tc && RO_KT) return BB.tc;
+    const tc = $('tc'), tp = $('top');
+    return (BB.tc = tc && tc.offsetWidth ? [tp.offsetLeft + tc.offsetLeft, tp.offsetTop + tc.offsetTop, tc.offsetWidth, tc.offsetHeight] : null);
+  }
   const PAN_LUU = (() => { try { const o = JSON.parse(localStorage.getItem('tlvq_pan') || 'null'); return o && isFinite(o.x) && isFinite(o.y) ? o : { x: 0, y: 0 }; } catch (e) { return { x: 0, y: 0 }; } })();
   const kep = (x, a, b) => Math.max(a, Math.min(b, x));
   const THAO_CAM = { w: 0 };   // bề rộng (điểm CSS) ô hướng dẫn Thao Trường đang chiếm ở mép phải
@@ -2200,12 +2252,12 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     applyCam();
     paintVignette();
     const tl = $('top').querySelector('.tl'), cs = getComputedStyle(ROOT);
-    BB.ins = ins; BB.tl = tl ? { x: tl.offsetLeft + tl.offsetWidth, y: $('top').offsetTop + tl.offsetTop + tl.offsetHeight } : null;
+    BB.ins = ins; BB.tc = null; BB.tl = tl ? { x: tl.offsetLeft + tl.offsetWidth, y: $('top').offsetTop + tl.offsetTop + tl.offsetHeight } : null;
     BB.sal = parseFloat(cs.getPropertyValue('--sal')) || 0; BB.sar = parseFloat(cs.getPropertyValue('--sar')) || 0; BB.g = BB.t = null;
     datDay();
   }
   // mép dưới cho bảng trên bãi: mép trên dòng gợi ý (trước bảng Ngai đè chữ gợi ý); đang tập Thao Trường thì dòng gợi ý ẩn, bảng xuống tới sát hàng tay bài
-  function datDay() { const bo = $('bottom'); BB.day = bo.offsetTop + (ROOT.classList.contains('thao-on') ? bo.querySelector('.row3').offsetTop : $('hint').offsetTop); BB.t = null; }
+  function datDay() { const bo = $('bottom'); BB.day = bo.offsetTop + bo.querySelector('.row3').offsetTop; BB.t = null; }   // mép trên hàng tay bài (dòng gợi ý đã bỏ 03/12)
   function datFocus() {   // trận trùm: khung nhìn rộng hơn để thấy trọn trùm; trận khác: khung thường
     const f = onField() && V && V.thanh.kind === 'boss' && trumHinh() ? FOCUS_TRUM : FOCUS0;
     if (FOCUS.x === f.x && FOCUS.y === f.y && FOCUS.w === f.w && FOCUS.h === f.h) return;
@@ -2216,6 +2268,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (!PAN.on) { PAN_LUU.x = PAN.cx - FOCUS.x; PAN_LUU.y = PAN.cy - FOCUS.y; }
   }
   function applyCam() {
+    S.ve = true;
     const s = cam.s0 * CO.z, syc = cam.sy0 + (ch / 2 - cam.sy0) * CO.k, sx0 = cam.sx0 == null ? cw / 2 : cam.sx0, sxc = sx0 + (cw / 2 - sx0) * CO.k;
     cam.s = s; cam.tx = Math.round(sxc - (cam.cx0 + CO.x) * s); cam.ty = Math.round(syc - (cam.cy0 + CO.y) * s);
   }
@@ -2354,7 +2407,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const bw = Math.round(Math.max(56, Math.min(128, 80 * cam.s / dpr)));
     if (BB.bw !== bw) { BB.bw = bw; ROOT.style.setProperty('--bw', bw + 'px'); BB.g = BB.t = null; }
     const dat = (el, key, wx, wy) => {
-      const [ax, ay] = S.w2s(wx, wy), w = el.offsetWidth, h = el.offsetHeight;
+      const [ax, ay] = S.w2s(wx, wy), [w, h] = ktOf(el);
       const x = Math.max(sal + 4, Math.min(AW() - sar - 4 - w, Math.round(ax - w / 2)));
       let y = Math.max(4, Math.min(Math.min(AH() - ins.bottom, BB.day || 1e9) - h - 2, Math.round(ay - h - 3)));   // ins.top gồm cả hàng nút trên cùng: chỉ tránh nhóm nút bằng tlR bên dưới
       if (tlR && x < tlR.x + 4 && y < tlR.y + 4) y = tlR.y + 4;   // không đè nút công cụ góc trên trái
@@ -2362,11 +2415,11 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       if (BB[key] !== k) { BB[key] = k; BB[key + 'r'] = [x, y, w, h]; el.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
     };
     dat($('bbGiac'), 'g', ...dinhGiac());
-    // Ngai: trên nóc là chỗ Lord đầu hàng đứng, nên thanh máu Ngai nằm sát bên trái Ngai, ngang nóc.
-    // Ngai sát mép trái (Thao Trường: camera chừa chỗ ô hướng dẫn) thì sang bên phải Ngai, dưới mép bàn đá (đặt trên nóc sẽ bị đẩy vào bàn đá)
-    const tEl = $('bbTa'), w = tEl.offsetWidth, h = tEl.offsetHeight, [lx, ly, rx] = trongNgai(), [ax, ay] = S.w2s(lx - 4, ly), bx = S.w2s(rx + 4, ly)[0];
-    const x = ax - w >= sal + 4 ? Math.round(ax - w) : Math.min(AW() - sar - 4 - w, Math.round(bx));
-    const y = Math.max(4, Math.min(Math.min(AH() - ins.bottom, BB.day || 1e9) - h - 2, Math.round(ay - h / 2))), k = x + ',' + y;
+    // Ngai: trên nóc là chỗ Lord đầu hàng đứng. Founder 03/12: thanh phe ta phải "nằm yên trên thành", nên neo cố định giữa thân Ngai,
+    // không đổi bên theo mép màn, không bị dòng gợi ý đẩy lên (chỉ kẹp trong màn khi Ngai ra sát mép)
+    const tEl = $('bbTa'), [w, h] = ktOf(tEl), [ax, ay] = S.w2s(...thanNgai());
+    const x = Math.max(sal + 4, Math.min(AW() - sar - 4 - w, Math.round(ax - w / 2)));
+    const y = Math.max(4, Math.min(AH() - 4 - h, Math.round(ay - h / 2))), k = x + ',' + y;
     if (BB.t !== k) { BB.t = k; BB.tr = [x, y, w, h]; tEl.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
   }
   function ngaiKhung() {   // khung có hình của Ngai (bỏ phần trong suốt), đo một lần
@@ -2383,9 +2436,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const [nx, ny] = iso(...NGAI_UV), N = img.ngai;
     return [nx, ny + N.width / 4 - N.height + ngaiKhung().t];
   }
-  function trongNgai() {   // mép trái Ngai, ngang khoảng một phần ba từ nóc xuống; kèm mép phải
+  function thanNgai() {   // điểm thế giới giữa thân Ngai: giữa bề ngang hình, khoảng 2/5 từ nóc xuống (thanh máu phe ta neo ở đây)
     const [nx, ny] = iso(...NGAI_UV), N = img.ngai, K = ngaiKhung(), y0 = ny + N.width / 4 - N.height;
-    return [nx - N.width / 2 + K.l, y0 + K.t + (K.b - K.t) * 0.33, nx - N.width / 2 + K.r];
+    return [nx - N.width / 2 + (K.l + K.r) / 2, y0 + K.t + (K.b - K.t) * 0.42];
   }
   function xemBang(x, y, px, py) {   // chạm thanh máu, lều trại / trùm, Ngai: dòng chữ giữa màn có tên trận, lượt, đợt (thanh máu trên bãi không còn ghi)
     const [tx, ty] = iso(...thanhUV()), [, gy] = dinhGiac(), [nx, ny] = iso(...NGAI_UV), [, ndy] = dinhNgai(), F = R.F, D = F.def, boss = D.kind === 'boss';
@@ -2437,7 +2490,13 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     el.style.setProperty('--cs', c); el.style.setProperty('--ov', (n > 1 ? st - 52 * c : 0) + 'px');
   }
   function renderHand() {
-    const F = R.F, el = $('hand'); el.innerHTML = '';
+    const F = R.F, el = $('hand'), khoa = F.hand.map((c) => c + (R.an[c] || '')).join() + '|' + (thaoBuoc() ? S.thao.i : '');
+    // Founder 03/12 (60 khung/giây cả lúc xếp bài): bài trên tay không đổi (chỉ chọn, bỏ chọn lá) thì chỉ đổi lớp từng lá, không dựng lại 13 lá rồi đo lại tay bài
+    if (el.dataset.k === khoa && el.children.length === F.hand.length) {
+      for (const d of el.children) { const c = +d.dataset.c; d.classList.toggle('sel', S.sel.includes(c)); d.classList.toggle('off', S.busy || F.over); d.classList.toggle('thao-la', !S.sel.includes(c) && thaoLa(thaoBuoc()).includes(E.base(c))); }
+      renderAct(); return;
+    }
+    el.dataset.k = khoa; el.innerHTML = '';
     F.hand.forEach((c, i) => {
       const d = cardEl(c, { key: i < 9 ? String(i + 1) : '' }); d.setAttribute('role', 'button'); d.tabIndex = 0;
       if (S.sel.includes(c)) d.classList.add('sel');
@@ -2450,9 +2509,13 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     });
     fitHand(); renderAct();
   }
+  const NHO = { vc: null, vk: '', sm: null, sk: '' };   // nhớ kết quả theo lá đang chọn (trước đây tính lại mỗi khung vẽ)
+  const khoaChon = () => S.sel.join() + '|' + R.F.plays + '|' + R.F.turn + '|' + R.F.hand.length;
   function validCells() {
     if (!S.sel.length || S.busy || !inFight()) return [];
-    const out = []; for (let cell = 0; cell < 16; cell++) { const c = E.canPlace(R, S.sel, cell); if (c.ok) out.push({ cell, bu: c.bu }); } return out;
+    const k = khoaChon(); if (NHO.vk === k && NHO.vR === R) return NHO.vc;
+    const out = []; for (let cell = 0; cell < 16; cell++) { const c = E.canPlace(R, S.sel, cell); if (c.ok) out.push({ cell, bu: c.bu }); }
+    NHO.vk = k; NHO.vR = R; NHO.vc = out; return out;
   }
   const roleWord = (u, Fm) => { const k = E.defOf(R, u, Fm), a = E.attacks(u, Fm); return a && k > 1 ? 'Công + đỡ ×' + k : a ? 'Công' : 'Thủ, đỡ ×' + k; };
   function unitLine(u, Fm) {
@@ -2461,42 +2524,35 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       ' · ' + E.linhOf(u) + ' lính × ' + String(Math.round(mp.m * E.factorOf(R, u, Fm, null).f * 100) / 100).replace('.', ',') + ' = Sức <b>' + suc + '</b>' +
       (u.bien ? ' · <b>' + esc(bhTen(u)) + '</b>: ' + esc(E.BIEN[u.bien].mo) : '');
   }
-  function hintText() {
-    const F = R.F;
-    if (S.busy) return S.tran ? 'Giao tranh… (tốc ×' + S.speed + ')' : '';
-    if (S.sel.length) {
-      const tt1 = E.toiTrangMotO(S.sel);
-      if (tt1) return '<b>TỚI TRẮNG · ' + esc(tt1.ten) + '</b>: đánh một lần vào <b>một ô đá trống</b> là thắng ngay trận' + (S.hover >= 0 && S.pv && S.pv.ok ? ' · ' + cellName(S.hover) : '');
-      if (S.pv && S.pv.ok && S.hover >= 0) {
-        const p = S.pv, u = p.u, F1 = p.Fm, de = (p.fc1.de || []).find((e) => (e.w.side === 'ta' && e.w.cell === S.hover) || (e.l.side === 'ta' && e.l.cell === S.hover));
-        let h = p.bu ? 'Đổ Rác vào <b>' + esc(E.pheName(u.cards)) + '</b>: +' + (E.linhOf(u) - E.linhOf(R.F.ta[S.hover])) + ' lính' : '<b>' + esc(E.pheName(u.cards)) + '</b> → ' + cellName(S.hover);
-        if (p.newGroups.length) h += ' · ghép <b>' + esc(E.groupName(p.newGroups[0])) + '</b>';
-        if (!p.bu && p.u.bien) h += ' · <b>biến thành ' + esc(bhTen(p.u)) + '</b>';
-        if (de) h += de.w.side === 'ta' ? ' · <b>' + (de.chat ? 'CHẶT' : 'ĐÈ') + '</b> ' + esc(de.ln) + ' của giặc' : ' · <span class="bad">bị ' + esc(de.wn) + ' ' + (de.chat ? 'chặt' : 'đè') + '</span>';
-        return h + ' · ' + roleWord(u, F1) + ' · Sức <b>' + p.suc + '</b>';
-      }
-      const p = E.preview(R, S.sel, null);
-      if (!p.ok) return '<span class="bad">' + esc(p.why) + '</span>';
-      const rac = p.a.type === 'single' || p.a.type === 'trash', sm = Object.values(selMarks()), thang = sm.filter((m) => m.win).length, thua = sm.length - thang;
-      return '<b>' + esc(E.pheName(p.u.cards)) + '</b> · ' + (E.isThu(p.u) ? 'Thủ, đỡ ×' + CFG.def.thu : 'Công') + ' · Sức <b>' + p.suc + '</b>' + (p.u.bien ? ' · <b>biến thành ' + esc(bhTen(p.u)) + '</b>' : '') +
-        (thang ? ' · <b class="vang">viền vàng: đè được ' + thang + '</b>' : '') + (thua ? ' · <span class="bad">viền đỏ: thua ' + thua + '</span>' : '') +
-        (validCells().length ? ' · đặt vào ô đá sáng' + (rac && CFG.luat.racBu ? ', hoặc đổ vào ô Rác, Rác lẻ để bù lính' : '') : ' · <span class="bad">không còn ô đặt được</span>');
-    }
-    if (S.pick && V[S.pick.side][S.pick.cell]) { const u = V[S.pick.side][S.pick.cell]; return unitLine(u, V.fm[u.side]); }
-    return F.plays ? 'Chạm hoặc rê ngón qua các lá để chọn phé, rồi đặt vào ô đá trống. Giặc cùng phé sẽ sáng lên. Bấm binh đoàn giặc để xem cả làn.' : 'Hết tay đánh. Bấm <b>Kết lượt</b>.';
+  /* Founder 03/12: bỏ dòng gợi ý dưới bãi khỏi lúc chơi (cách chơi đã dạy ở Thao Trường). Những gì nó từng báo mà bãi không tự hiện
+     chuyển thành thông báo ngắn đúng lúc chạm: chạm ô lần đầu thì xem trước phé thành gì ở ô đó, chạm binh đoàn thì xem phé và Sức,
+     chọn đúng bộ tới trắng một ô thì nhắc một lần; hết tay đánh thì nút Kết lượt sáng nhịp. */
+  function xemTruoc() {
+    const p = S.pv; if (!p || !p.ok || S.hover < 0) return '';
+    const u = p.u, F1 = p.Fm, de = (p.fc1.de || []).find((e) => (e.w.side === 'ta' && e.w.cell === S.hover) || (e.l.side === 'ta' && e.l.cell === S.hover));
+    let h = p.bu ? 'Đổ Rác vào <b>' + esc(E.pheName(u.cards)) + '</b>: +' + (E.linhOf(u) - E.linhOf(R.F.ta[S.hover])) + ' lính' : '<b>' + esc(E.pheName(u.cards)) + '</b> → ' + cellName(S.hover);
+    if (p.newGroups.length) h += ' · ghép <b>' + esc(E.groupName(p.newGroups[0])) + '</b>';
+    if (!p.bu && p.u.bien) h += ' · <b>biến thành ' + esc(bhTen(p.u)) + '</b>';
+    if (de) h += de.w.side === 'ta' ? ' · <b>' + (de.chat ? 'CHẶT' : 'ĐÈ') + '</b> ' + esc(de.ln) + ' của giặc' : ' · <span class="bad">bị ' + esc(de.wn) + ' ' + (de.chat ? 'chặt' : 'đè') + '</span>';
+    return h + ' · ' + roleWord(u, F1) + ' · Sức <b>' + p.suc + '</b>';
   }
+  const xemQuan = () => { const u = S.pick && V && V[S.pick.side][S.pick.cell]; if (u) toast(unitLine(u, V.fm[u.side]), 3200); };
   function renderAct() {
-    const F = R.F;
+    const F = R.F; S.ve = true;
     $('count').innerHTML = 'Tay <b>' + F.plays + '</b>/' + E.playsMax(R) + ' · Đổi <b>' + F.discards + '</b>/' + E.discardsMax(R) + ' cả trận';
-    $('hint').innerHTML = hintText();
+    const tt1 = S.sel.length >= 4 && !S.busy ? E.toiTrangMotO(S.sel) : null, ttK = tt1 ? S.sel.slice().sort((a, b) => a - b).join() : '';
+    if (tt1 && S.ttNhac !== ttK) toast('<b>TỚI TRẮNG · ' + esc(tt1.ten) + '</b><br>đánh một lần vào một ô đá trống là thắng ngay trận', 2800);
+    S.ttNhac = ttK;
+    $('btnEnd').classList.toggle('nhac', !S.busy && !F.over && F.plays <= 0 && !thaoBuoc());
     $('btnDoi').disabled = S.busy || F.over || !S.sel.length || F.discards <= 0;
     $('btnDoi').textContent = 'Đổi' + (S.sel.length ? ' ' + S.sel.length + ' lá' : '');
     $('btnEnd').disabled = S.busy || F.over;
     $('hand').hidden = S.tran; $('bars').hidden = !S.tran;
-    if (!S.tran) { const bt = $('bottom'), r3 = bt.querySelector('.row3'); ROOT.style.setProperty('--bot-h', Math.round(AH() - bt.offsetTop - r3.offsetTop) + 'px'); }   // ô Thao Trường đứng ngay trên hàng tay bài; đo khi tay bài đang hiện (lúc giao tranh hàng này là thanh quân, thấp hơn)
+    if (!S.tran && ROOT.classList.contains('thao-on')) { const bt = $('bottom'), r3 = bt.querySelector('.row3'); ROOT.style.setProperty('--bot-h', Math.round(AH() - bt.offsetTop - r3.offsetTop) + 'px'); }   // ô Thao Trường đứng ngay trên hàng tay bài; đo khi tay bài đang hiện (lúc giao tranh hàng này là thanh quân, thấp hơn)
     renderStats();
   }
   function renderInfo() {
+    S.ve = true;
     let h = '';
     if (S.infoBuff && R.buffs.includes(S.infoBuff)) {
       const B = E.BUFFS[S.infoBuff], canSell = R.phase !== 'fight' && R.phase !== 'over';
@@ -2508,16 +2564,17 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (sb) sb.onclick = () => { const i = R.buffs.indexOf(S.infoBuff), v = E.sellBuff(R, i); if (v) { sfx('coin'); toast('Bán ' + esc(E.BUFFS[S.infoBuff].ten) + ': +' + v + ' vàng'); } S.infoBuff = null; renderAll(); if (!$('overlay').hidden && S.reopen) S.reopen(); };
   }
   function setHover(cell) {
-    S.hover = cell;
+    S.hover = cell; S.ve = true;
     S.pv = cell >= 0 && S.sel.length && !S.busy && inFight() && E.canPlace(R, S.sel, cell).ok ? E.preview(R, S.sel, cell) : null;
     if (inFight()) renderAct();
   }
   function renderAll() {
+    S.ve = true;
     renderTop(); renderInfo();
     const fight = inFight() || (S.busy && onField()); $('bottom').classList.toggle('off', !fight);
     if (fight) renderHand();
   }
-  function kick(b) { S.kick[b] = S.t; }
+  function kick(b) { S.kick[b] = S.t; S.dong = performance.now() + 600; }
   function kickGold() { const el = $('goldBox'); el.classList.remove('kick'); void el.offsetWidth; el.classList.add('kick'); }
   // Lord đứng trên bệ cạnh Ngai: cắt phần hình giữa lá (44×58), viền màu độ hiếm
   const buffPos = (i) => iso(-1.6, 0.9 + i * 1.55);
@@ -2525,10 +2582,28 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   let toastT = 0;
   function toast(m, ms) { const t = $('toast'); t.innerHTML = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2200); }
   function panel(html, ready, wide) {
-    const p = $('panel'); p.className = 'panel box' + (wide ? ' wide' : ''); p.innerHTML = html; $('overlay').hidden = false;
+    const p = $('panel'); p.className = 'panel box' + (wide ? ' wide' : ''); p._vua = null; p.innerHTML = html; $('overlay').hidden = false;
     if (ready) ready(p);
+    vuaBang();
     const f = p.querySelector('[data-focus]') || p.querySelector('button'); if (f) f.focus({ preventScroll: true });
   }
+  /* Founder 03/12: "chợ ải 1 vẫn lỗi giao diện, người chơi vẫn phải trượt xuống mới thấy hết nội dung. Tìm và fix tất cả các lỗi tương tự".
+     Mọi bảng phải lọt màn, không trượt. Bảng có phần tự co (bản đồ, bộ bài, sách luật) tự tính cỡ theo chỗ trống (p._vua);
+     còn tràn thì bật lần lượt các bậc gọn: gon1 bớt chữ phụ và khoảng cách, gon2 lá trong bảng nhỏ một bậc, gon3 (chợ) Lord thành chân dung nhỏ.
+     Đo đủ các khổ máy bằng tools/soi_tran_bang.cjs. */
+  const BAC_GON = ['gon1', 'gon2', 'gon3'];
+  function choTrongBang(p) {   // chiều cao tối đa phần trong bảng (trừ viền khung, đệm) theo khung phủ
+    const o = $('overlay'), co = getComputedStyle(o), cp = getComputedStyle(p);
+    return o.clientHeight - parseFloat(co.paddingTop) - parseFloat(co.paddingBottom) - (p.offsetHeight - p.clientHeight) - parseFloat(cp.paddingTop) - parseFloat(cp.paddingBottom);
+  }
+  function vuaBang() {
+    const p = $('panel'); if ($('overlay').hidden) return;
+    const tran = () => p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1;
+    p.classList.remove(...BAC_GON);
+    if (p._vua) p._vua(p);
+    for (const c of BAC_GON) { if (!tran()) break; p.classList.add(c); if (p._vua) p._vua(p); }
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(vuaBang));
   const closePanel = () => { $('overlay').hidden = true; S.reopen = null; };
 
   /* ---------- bản đồ ải (như bản 6) ---------- */
@@ -2541,7 +2616,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const mocSrc = (t) => (R.act === 1 && IMG['b8_moc2_' + t]) || IMG['b8_moc_' + t];
   const mapCache = {};
   function mapGeo() {
-    const M = R.map, N = M.nodes, FL = CFG.map.floors, LN = CFG.map.lanes, vert = AW() < 760;
+    const M = R.map, N = M.nodes, FL = CFG.map.floors, LN = CFG.map.lanes, vert = AW() < AH();   // 03/12: chỉ dựng dọc khi màn thật sự đứng (trước: rộng < 760, máy nhỏ cầm ngang ra bản đồ dọc cao gấp đôi màn)
     const ls = Object.values(N).filter((n) => n.id !== 'B').map((n) => n.l), l0 = Math.min(...ls), nl = Math.max(...ls) - l0;   // chỉ chừa chỗ cho các làn có chặng
     const W = vert ? 150 + nl * 84 : 190 + FL * 96, H = vert ? 170 + FL * 84 : 196 + nl * 64;
     const pos = (n) => { const f = n.id === 'B' ? FL : n.f, l = (n.id === 'B' ? nl / 2 : n.l - l0); return vert ? [75 + l * 84, 96 + (FL - f) * 84] : [95 + f * 96, 92 + l * 64]; };
@@ -2671,16 +2746,31 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     trees.sort((a, b) => a.y - b.y);
     return trees;
   }
+  /* Founder 03/12: vòng chọn chặng "phù hợp và tinh tế hơn". Thay vòng elip vàng dày (đè nửa dưới mốc) bằng bốn góc khung hình thoi
+     theo đúng nền thoi của mốc (nền mốc rộng ~56, cao ~28, tâm ở y-2), nới ra ngoài nền để không đè hình. Nét mảnh, thở nhẹ; chạm/chọn thì sáng hẳn và láng nền. */
+  const thoi = (x, y, a) => 'M' + (x - a) + ' ' + y + 'L' + x + ' ' + (y - a / 2) + 'L' + (x + a) + ' ' + y + 'L' + x + ' ' + (y + a / 2) + 'Z';
+  function khungChon(x, y, a) {   // góc trên nằm sau mốc (lều, tượng cao) nên chỉ vẽ ba góc trái, dưới, phải: như khung nằm trên mặt đất
+    const b = a / 2, P = [[x - a, y], [x, y - b], [x + a, y], [x, y + b]], k = 0.3, f = (v) => Math.round(v * 2) / 2;
+    let d = '';
+    for (const i of [0, 2, 3]) {
+      const [px, py] = P[i], [qx, qy] = P[(i + 3) % 4], [rx, ry] = P[(i + 1) % 4];
+      d += 'M' + f(px + (qx - px) * k) + ' ' + f(py + (qy - py) * k) + 'L' + px + ' ' + py + 'L' + f(px + (rx - px) * k) + ' ' + f(py + (ry - py) * k);
+    }
+    return '<path class="nen" d="' + thoi(x, y, a) + '"/><path class="ring" d="' + d + '"/>';
+  }
   function mapHtml() {
     const G = mapGeo(), can = new Set(E.choices(R)), past = new Set(R.path), cur = R.pos;
-    let e = '', n = '';
+    let e = '', n = '', mk = '';
     for (const x of G.E) if (cur === x.a && can.has(x.b)) e += '<path class="e open" d="M' + x.x1 + ' ' + x.y1 + 'Q' + x.cx.toFixed(1) + ' ' + x.cy.toFixed(1) + ' ' + x.x2 + ' ' + x.y2 + (x.x3 != null ? 'L' + x.x3 + ' ' + x.y3 : '') + '"/>';
+    // lối mở chỉ chạy giữa hai nền mốc: khoét nền chặng đang đứng và các chặng đi được, nét đứt không cắt qua mốc và khung chọn
+    if (e) for (const id of [cur, ...can]) { const a = G.N[id]; if (a) { const [x, y] = G.pos(a); mk += '<path d="' + thoi(x, y - 2, id === cur ? 30 : a.type === 'boss' ? 40 : 36) + '"/>'; } }
+    if (e) e = '<mask id="mkLoi" maskUnits="userSpaceOnUse" x="0" y="0" width="' + G.W + '" height="' + G.H + '"><rect width="' + G.W + '" height="' + G.H + '" fill="#fff"/><g fill="#000">' + mk + '</g></mask><g mask="url(#mkLoi)">' + e + '</g>';
     for (const a of Object.values(G.N)) {
       const [x, y] = G.pos(a), c = (can.has(a.id) ? ' can' : '') + (cur === a.id ? ' cur' : past.has(a.id) ? ' past' : '');
       n += '<g class="n ' + a.type + c + '" data-id="' + a.id + '"' + (can.has(a.id) ? ' tabindex="0" role="button" aria-label="' + TYPE[a.type] + '"' : '') + '><title>' + TYPE[a.type] + '</title>' +
-        '<ellipse class="ring" cx="' + x + '" cy="' + (y + 4) + '" rx="30" ry="14"/><ellipse class="hitz" cx="' + x + '" cy="' + (y - 12) + '" rx="32" ry="30"/></g>';
+        (can.has(a.id) ? khungChon(x, y - 2, a.type === 'boss' ? 40 : 36) : '') + '<ellipse class="hitz" cx="' + x + '" cy="' + (y - 12) + '" rx="32" ry="30"/></g>';
     }
-    return '<div class="rmap" style="max-width:' + G.W + 'px"><img class="px" alt="" src="' + mapPicture(G, past, cur) + '"><svg viewBox="0 0 ' + G.W + ' ' + G.H + '">' + e + n + '</svg></div>';
+    return '<div class="rmap" data-w="' + G.W + '" data-h="' + G.H + '" style="max-width:' + G.W + 'px"><img class="px" alt="" style="aspect-ratio:' + G.W + '/' + G.H + '" src="' + mapPicture(G, past, cur) + '"><svg viewBox="0 0 ' + G.W + ' ' + G.H + '">' + e + n + '</svg></div>';
   }
   const legend = () => '<div class="legend">' + ['fight', 'elite', 'shop', 'rest', 'event'].concat(R.map && R.map.song ? ['cau'] : [], ['boss']).map((t) => '<span><img class="ico moc" src="' + mocSrc(t) + '" alt="">' + TYPE[t] + '</span>').join('') + '</div>';
   // biểu tượng bản đồ PixelLab 32×32, phóng bậc nguyên cho nét điểm ảnh
@@ -2688,7 +2778,12 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function openMap(intro) {
     const liveMap = R.phase === 'map' && !R.over, A1 = E.ACTS[R.act];
     const head = '<h2>Ải ' + (R.act + 1) + ' · ' + esc(A1.ten) + '</h2>';   // Founder 02/12: bản đồ không cần chữ hướng dẫn, chỉ giữ chú thích biểu tượng
-    panel(head + legend() + mapHtml() + (liveMap ? '' : '<div class="btns"><button class="btn alt" type="button" id="bBack">Đóng</button></div>'), (p) => {
+    panel('<div class="map-dau">' + head + legend() + '</div>' + mapHtml() + (liveMap ? '' : '<div class="btns"><button class="btn alt" type="button" id="bBack">Đóng</button></div>'), (p) => {
+      p._vua = (p) => {   // bản đồ lấy hết chỗ còn lại theo chiều cao, giữ tỉ lệ
+        const m = p.querySelector('.rmap'), W = +m.dataset.w, H = +m.dataset.h; m.style.maxWidth = W + 'px';
+        const ah = choTrongBang(p) - (p.scrollHeight - parseFloat(getComputedStyle(p).paddingTop) - parseFloat(getComputedStyle(p).paddingBottom) - m.offsetHeight) - 2;
+        m.style.maxWidth = Math.max(160, Math.min(W, Math.floor((ah - 4) * W / H))) + 'px';
+      };
       p.querySelectorAll('.n.can').forEach((g) => { const go = () => { if (liveMap) goNode(g.dataset.id); }; g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
       const b = p.querySelector('#bBack'); if (b) b.onclick = () => { if (R.phase === 'lord') openStartLord(); else closePanel(); };
       const first = p.querySelector('.n.can'); if (first && liveMap) first.focus({ preventScroll: true });
@@ -2748,12 +2843,16 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const S0 = R.shop; if (!S0) return;
     S.reopen = openShop;
     const full = R.buffs.length >= E.buffSlots(R), giaBtn = (k, i, price, off) => '<button class="btn gold gia" type="button" data-' + k + '="' + i + '"' + (R.gold < price || off ? ' disabled' : '') + '>¤ ' + price + '</button>';
-    let goods = S0.buffs.map((x, i) => '<div class="mua">' + lordTo(x.id, '', x.sold ? ' het' : '') + (x.sold ? '<span class="nho">Đã mua</span>' : giaBtn('bb', i, x.price, full)) + '</div>').join('');
-    goods += S0.cards.map((x, i) => '<div class="mua">' + laTo(x, '', x.sold ? ' het' : '') + (x.sold ? '<span class="nho">Đã mua</span>' : giaBtn('bc', i, x.price)) + '</div>').join('');
-    if (S0.decree) { const D = E.DECREES[S0.decree.id]; goods += '<div class="mua"><div class="chieu' + (S0.decree.sold ? ' het' : '') + '" title="' + esc(D.mo) + '"><small>Chiếu chỉ</small><b>' + esc(D.ten) + '</b><span>' + esc(D.mo) + '</span></div>' + (S0.decree.sold ? '<span class="nho">Đã mua</span>' : '<button class="btn gold gia" type="button" id="bDec"' + (R.gold < S0.decree.price ? ' disabled' : '') + '>¤ ' + S0.decree.price + '</button>') + '</div>'; }
-    const body = '<div class="cho-dau">' + vangTo(R.gold) + mineHtml(true) + '</div>' + (full ? '<p class="nho">Hàng Lord đầy: chạm Lord đang có để bán bớt.</p>' : '') + '<div class="hang-to cho">' + goods + '</div>' +
+    // Founder 03/12 (chợ ải 1 phải trượt mới thấy nút): nút lên hàng đầu cạnh vàng và Lord đang có; hàng hoá một hàng ngang.
+    // Màn hẹp thì bảng tự gọn dần (vuaBang): giấu mô tả (chạm hình để xem), lá nhỏ một bậc, Lord thành chân dung nhỏ.
+    const xem = (ten, mo) => ' data-xem="' + esc('<b>' + ten + '</b><br>' + mo) + '"';
+    let goods = S0.buffs.map((x, i) => { const B = E.BUFFS[x.id]; return '<div class="mua"' + xem(esc(B.ten) + ' · ' + RAR[B.rar], esc(B.mo)) + '>' + lordTo(x.id, '', x.sold ? ' het' : '') + '<img class="lord-cho px' + (LAT_LORD.has(x.id) ? ' lat' : '') + (x.sold ? ' het' : '') + '" alt="" src="' + IMG['b8_lord_' + x.id] + '"><span class="ten-cho">' + esc(B.ten) + '</span>' + (x.sold ? '<span class="nho">Đã mua</span>' : giaBtn('bb', i, x.price, full)) + '</div>'; }).join('');
+    goods += S0.cards.map((x, i) => '<div class="mua"' + xem(esc(E.ten(x.base) + ' · ' + NAMES[x.base]), E.linhLa(x.base) + ' lính' + (x.an ? ' · ' + esc(E.AN[x.an].ten + ': ' + E.AN[x.an].mo) : '')) + '>' + laTo(x, '', x.sold ? ' het' : '') + (x.sold ? '<span class="nho">Đã mua</span>' : giaBtn('bc', i, x.price)) + '</div>').join('');
+    if (S0.decree) { const D = E.DECREES[S0.decree.id]; goods += '<div class="mua"' + xem('Chiếu chỉ · ' + esc(D.ten), esc(D.mo)) + '><div class="chieu' + (S0.decree.sold ? ' het' : '') + '" title="' + esc(D.mo) + '"><small>Chiếu chỉ</small><b>' + esc(D.ten) + '</b><span>' + esc(D.mo) + '</span></div>' + (S0.decree.sold ? '<span class="nho">Đã mua</span>' : '<button class="btn gold gia" type="button" id="bDec"' + (R.gold < S0.decree.price ? ' disabled' : '') + '>¤ ' + S0.decree.price + '</button>') + '</div>'; }
+    const body = '<div class="cho-dau">' + vangTo(R.gold) + mineHtml(true) +
       '<div class="btns"><button class="btn alt" type="button" id="bRem"' + (S0.removed || R.gold < R.removeCost ? ' disabled' : '') + '>' + (S0.removed ? 'Đã bỏ 1 lá' : 'Bỏ 1 lá · ¤ ' + R.removeCost) + '</button>' +
-      '<button class="btn alt" type="button" id="bRer"' + (R.gold < S0.reroll ? ' disabled' : '') + '>Đổi hàng · ¤ ' + S0.reroll + '</button><button class="btn" type="button" id="bLeave" data-focus>Rời chợ ›</button></div>';
+      '<button class="btn alt" type="button" id="bRer"' + (R.gold < S0.reroll ? ' disabled' : '') + '>Đổi hàng · ¤ ' + S0.reroll + '</button><button class="btn" type="button" id="bLeave" data-focus>Rời chợ ›</button></div></div>' +
+      (full ? '<p class="nho">Hàng Lord đầy: chạm Lord đang có để bán bớt.</p>' : '') + '<div class="hang-to cho">' + goods + '</div>';
     scene('cho', 'Chợ', body, (p) => {
       const after = (r) => { if (r && r.ok === false) { toast(esc(r.why)); return; } renderAll(); openShop(); };
       sellTwice(p, (i) => { const v = E.sellBuff(R, i); sfx('coin'); toast('+' + v + ' vàng'); after(); });
@@ -2763,37 +2862,53 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       p.querySelector('#bRer').onclick = () => { const r = E.reroll(R); if (r.ok) sfx('whoosh'); after(r); };
       p.querySelector('#bRem').onclick = () => deckPicker('Bỏ lá nào khỏi bộ? (¤ ' + R.removeCost + ')', (id) => { const r = E.removeCard(R, id); if (r.ok) sfx('whoosh'); after(r); }, openShop);
       p.querySelector('#bLeave').onclick = () => { E.leaveShop(R); closePanel(); renderAll(); openMap(); };
+      p.querySelectorAll('.mua[data-xem]').forEach((m) => { m.onclick = (e) => { if (!e.target.closest('button')) toast(m.dataset.xem, 3200); }; });
     }, 'cho');
     if (S.auto) setTimeout(() => { if (R.phase === 'shop') { E.botShop(R); closePanel(); renderAll(); openMap(); } }, 700 / S.speed);
   }
+  /* Bộ bài trong bảng (xem bộ, chọn lá bỏ, đóng ấn, Cối Xay): bốn hàng theo chất ♠ ♣ ♦ ♥, trong hàng xếp theo số; lá chồng mép (lộ góc số) cho vừa bề ngang,
+     cỡ lá tính theo chiều cao còn lại để cả bộ lọt màn không trượt (Founder 03/12). Nút nằm cùng hàng tiêu đề cho đỡ tốn chiều cao. */
+  function boHang(dk, cs, mk) {
+    const H = [[], [], [], []]; for (const c of cs) H[E.chat(c)].push(c);
+    for (const h of H) { if (!h.length) continue; const r = document.createElement('div'); r.className = 'deck-hang'; for (const c of h) r.appendChild(mk(c)); dk.appendChild(r); }
+  }
+  function vuaBo(p) {
+    const dk = p.querySelector('#dk'); if (!dk) return;
+    const hang = [...dk.children], n = hang.length || 1, gap = 5, pad = parseFloat(getComputedStyle(dk).paddingTop) || 0;
+    const ah = choTrongBang(p) - (p.scrollHeight - parseFloat(getComputedStyle(p).paddingTop) - parseFloat(getComputedStyle(p).paddingBottom) - dk.offsetHeight) - pad - 2;
+    const cs = Math.max(0.45, Math.min(1.3, (ah - gap * (n - 1)) / (n * 74)));
+    dk.style.setProperty('--dcs', cs.toFixed(3));
+    const aw = dk.clientWidth, w = 52 * cs;
+    for (const h of hang) { const k = h.children.length, st = k > 1 ? Math.min(w + 4, (aw - w - 2) / (k - 1)) : w; h.style.setProperty('--ov', (Math.floor((st - w) * 4) / 4) + 'px'); }
+  }
   function deckPicker(title, onPick, back, filter) {
     const cs = R.deck.filter(filter || (() => true)).slice().sort(E.byCard);
-    panel('<h2>' + esc(title) + '</h2><div class="deck pick" id="dk"></div><div class="btns"><button class="btn alt" type="button" id="bBack">Quay lại</button></div>', (p) => {
+    panel('<div class="bo-dau"><h2>' + esc(title) + '</h2><div class="btns"><button class="btn alt" type="button" id="bBack">Quay lại</button></div></div><div class="deck pick" id="dk"></div>', (p) => {
       const dk = p.querySelector('#dk');
-      for (const c of cs) { const d = cardEl(c); d.tabIndex = 0; d.setAttribute('role', 'button'); d.onclick = () => onPick(c); d.onkeydown = (e) => { if (e.key === 'Enter') onPick(c); }; dk.appendChild(d); }
-      p.querySelector('#bBack').onclick = back;
+      boHang(dk, cs, (c) => { const d = cardEl(c); d.tabIndex = 0; d.setAttribute('role', 'button'); d.onclick = () => onPick(c); d.onkeydown = (e) => { if (e.key === 'Enter') onPick(c); }; return d; });
+      p.querySelector('#bBack').onclick = back; p._vua = vuaBo;
     }, true);
   }
   // chọn nhiều lá (Cối Xay Đổ: bỏ tối đa 2 lá): chạm để chọn hoặc bỏ chọn, rồi bấm nút xác nhận
   function deckPickMany(title, max, onDone, back, filter) {
     const cs = R.deck.filter(filter || (() => true)).slice().sort(E.byCard), chon = [];
-    panel('<h2>' + esc(title) + ' <small class="nho">tối đa ' + max + ' lá</small></h2><div class="deck pick" id="dk"></div><div class="btns"><button class="btn alt" type="button" id="bBack">Quay lại</button><button class="btn" type="button" id="bOk" disabled>Chọn lá</button></div>', (p) => {
+    panel('<div class="bo-dau"><h2>' + esc(title) + ' <small class="nho">tối đa ' + max + ' lá</small></h2><div class="btns"><button class="btn alt" type="button" id="bBack">Quay lại</button><button class="btn" type="button" id="bOk" disabled>Chọn lá</button></div></div><div class="deck pick" id="dk"></div>', (p) => {
       const dk = p.querySelector('#dk'), ok = p.querySelector('#bOk');
       const sync = () => { ok.disabled = !chon.length; ok.textContent = chon.length ? 'Bỏ ' + chon.length + ' lá' : 'Chọn lá'; dk.querySelectorAll('[data-c]').forEach((d) => d.classList.toggle('chon', chon.includes(+d.dataset.c))); };
-      for (const c of cs) {
+      boHang(dk, cs, (c) => {
         const d = cardEl(c); d.dataset.c = c; d.tabIndex = 0; d.setAttribute('role', 'button');
         const t = () => { const k = chon.indexOf(c); if (k >= 0) chon.splice(k, 1); else { if (chon.length >= max) chon.shift(); chon.push(c); } sfx('select', chon.length); sync(); };
-        d.onclick = t; d.onkeydown = (e) => { if (e.key === 'Enter') t(); }; dk.appendChild(d);
-      }
-      p.querySelector('#bBack').onclick = back; ok.onclick = () => { if (chon.length) onDone(chon.slice()); };
+        d.onclick = t; d.onkeydown = (e) => { if (e.key === 'Enter') t(); }; return d;
+      });
+      p.querySelector('#bBack').onclick = back; ok.onclick = () => { if (chon.length) onDone(chon.slice()); }; p._vua = vuaBo;
     }, true);
   }
   function deckView() {
     const back = $('overlay').hidden ? null : S.reopen;
     const cs = R.deck.slice().sort(E.byCard), an = cs.filter((c) => R.an[c]).length;
-    panel('<h2>Bộ bài · ' + R.deck.length + ' lá</h2><div class="an-chu">' + E.AN_KEYS.map((k) => '<span title="' + esc(E.AN[k].mo) + '"><i class="an-mau" style="--ac:' + E.AN[k].col + '"></i>' + esc(E.AN[k].ten) + '</span>').join('') + '<span class="nho">' + an + ' lá có ấn</span></div><div class="deck" id="dk"></div><div class="btns"><button class="btn alt" type="button" id="bBack">Đóng</button></div>', (p) => {
-      const dk = p.querySelector('#dk'); for (const c of cs) dk.appendChild(cardEl(c));
-      p.querySelector('#bBack').onclick = () => { if (back) back(); else closePanel(); };
+    panel('<div class="bo-dau"><h2>Bộ bài · ' + R.deck.length + ' lá</h2><div class="an-chu">' + E.AN_KEYS.map((k) => '<span title="' + esc(E.AN[k].mo) + '"><i class="an-mau" style="--ac:' + E.AN[k].col + '"></i>' + esc(E.AN[k].ten) + '</span>').join('') + '<span class="nho">' + an + ' lá có ấn</span></div><div class="btns"><button class="btn alt" type="button" id="bBack">Đóng</button></div></div><div class="deck" id="dk"></div>', (p) => {
+      const dk = p.querySelector('#dk'); boHang(dk, cs, (c) => cardEl(c));
+      p.querySelector('#bBack').onclick = () => { if (back) back(); else closePanel(); }; p._vua = vuaBo;
     }, true);
   }
 
@@ -2831,7 +2946,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       onPick(p, '[data-pb]', (el) => () => {
         const i = +el.dataset.pb;
         if (R.buffs.length < E.buffSlots(R)) { E.takeRewardBuff(R, i); sfx('buy'); renderAll(); kick(W.buffs[i]); openReward(); return; }
-        scene('thang', 'Bán Lord nào lấy chỗ?', '<div class="hang-to">' + lordTo(W.buffs[i], '', '') + '</div><p class="nho">Chạm Lord đang có hai lần để bán (được nửa giá đã trả) và lấy Lord mới.</p>' + mineHtml(true) + '<div class="btns"><button class="btn alt" type="button" id="bBack">Quay lại</button></div>', (q) => {
+        // Lord mới bên trái, Lord đang có và nút bên phải: màn thấp (Android ngang 800×336) không phải trượt (03/12)
+        scene('thang', 'Bán Lord nào lấy chỗ?', '<div class="ban-lord">' + lordTo(W.buffs[i], '', '') + '<div class="ban-phai"><p class="nho">Chạm Lord đang có hai lần để bán (được nửa giá đã trả) và lấy Lord mới.</p>' + mineHtml(true) + '<div class="btns"><button class="btn alt" type="button" id="bBack">Quay lại</button></div></div></div>', (q) => {
           sellTwice(q, (j) => { E.takeRewardBuff(R, i, j); sfx('buy'); renderAll(); kick(W.buffs[i]); openReward(); });
           q.querySelector('#bBack').onclick = openReward;
         });
@@ -2982,7 +3098,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (r.bu) float(x, y - 52, '+' + (E.linhOf(F.ta[cell]) - had) + ' lính', '#e8dcc0', 15, 1.2);
     else float(x, y - 60, String(E.sucOf(R, u, V.fm.ta, null)), '#e8c547', 20, 1.2);
     if (r.newGroups.length) {
-      const g = r.newGroups[0]; for (const c of g.cells) S.rise[c] = S.t;
+      const g = r.newGroups[0]; for (const c of g.cells) S.rise[c] = S.t; S.dong = performance.now() + 700;
       setTimeout(() => sfx('class'), 140);
       const mid = g.cells[Math.floor(g.cells.length / 2)], [gx, gy] = iso(...cellUV(mid));
       float(gx, gy - 104, E.groupName(g).toUpperCase(), '#e8c547', 16, 2);
@@ -3524,7 +3640,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   // Đang chọn bài: binh đoàn giặc nào cùng phé (đè hoặc bị đè nếu đặt cùng làn) hoặc chặt được / chặt mình thì đánh dấu (Founder 02/12 lần 3: dễ tính).
   // Chỉ là gợi ý theo luật đè, chặt; kết quả đúng khi đặt (cả thế dàn binh) xem ở bước chạm ô (S.pv).
   function selMarks() {
-    const o = {}; if (!S.sel.length || !inFight() || S.busy) return o;
+    if (!S.sel.length || !inFight() || S.busy) return {};
+    const kk = khoaChon(); if (NHO.sk === kk && NHO.sV === V) return NHO.sm;
+    const o = {}; NHO.sk = kk; NHO.sV = V; NHO.sm = o;
     const cs = S.sel.slice().sort(E.byCard), a = E.analyze(cs); if (!a) return o;
     const sp = { side: 'ta', cards: cs, kind: a.type, cell: -1, hp: 1 }, k = E.deKey(sp), Fm = V.fm.giac;
     const put = (c, t, win) => { if (!o[c]) o[c] = { t, win, col: win ? '#e8c547' : '#ff5a4a', sel: true }; };   // t chỉ để đọc khi kiểm; trên bãi chỉ vẽ viền (chữ làm nhãn cao gấp đôi, chồng nhau)
@@ -3598,9 +3716,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       placed.push(r);
     }
     // Bảng trận góc trên phải (Founder 02/12 lần 3: có trận che thế trận giặc): nhãn nào chạm bảng thì hạ xuống ngay dưới bảng.
-    const tc = $('tc'), tp = $('top');
-    if (tc && tc.offsetWidth && !S.tran) {
-      const L = (tp.offsetLeft + tc.offsetLeft) * dpr, T = (tp.offsetTop + tc.offsetTop) * dpr, Rr = L + tc.offsetWidth * dpr, B = T + tc.offsetHeight * dpr + 3 * k;
+    const tq = S.tran ? null : tcRect();
+    if (tq) {
+      const L = tq[0] * dpr, T = tq[1] * dpr, Rr = L + tq[2] * dpr, B = T + tq[3] * dpr + 3 * k;
       for (const r of rows) if (!r.ta && r.x < Rr && r.x + r.w > L && r.y - r.mt < B) { r.y = Math.round(B + r.mt); r.ha = true; }
       for (const r of rows) if (r.ha) for (let t = 0; t < 4; t++) { const q = rows.find((o) => o !== r && cham(r, o)); if (!q) break; r.y = Math.max(r.y, q.y + q.h + gap + r.mt); }   // hai nhãn cùng bị hạ thì xếp xuống dưới nhau
     }
@@ -3619,14 +3737,29 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       txt(f.text, f.x, f.y - q * 22 - (q < 0.12 ? (0.12 - q) * 40 : 0), f.size, f.color); ctx.globalAlpha = 1;
     }
   }
-  /* Nhịp khung (Founder 02/12 tối: máy nóng): máy cảm ứng vẽ 30 khung/giây khi bãi đứng yên (đang chọn bài, đọc bảng),
-     về 60 khi giao tranh, tới trắng, có hiệu ứng, rung màn hay đang kéo bãi. ?fps=60 luôn 60, ?fps=30 luôn giới hạn kể cả máy tính. */
-  const OVL = $('overlay'), FPS = +(Q.get('fps') || 0), HAN30 = FPS ? FPS <= 30 : matchMedia('(pointer: coarse)').matches;
+  /* Nhịp khung. Founder 03/12: "game chạy ổn định ở 60fps kể cả phần xếp bài mà máy vẫn mượt và ít nóng".
+     Trước (02/12 tối): máy cảm ứng hạ cứng 30 khung/giây khi bãi đứng yên, nên lúc xếp bài, kéo bãi chỉ 30.
+     Nay vẽ theo nhu cầu, nhịp màn luôn 60:
+       - có gì đang chuyển động mượt (giao tranh, tới trắng, hiệu ứng, chữ bay, rung, camera trôi, kéo bãi, lính đi, mưa bão, lá vừa đặt nhô lên): vẽ mọi khung;
+       - vừa có thay đổi (chọn lá, chạm ô, chạm binh đoàn, đổi khổ màn…): vẽ ngay khung kế (S.ve);
+       - đứng yên hẳn: hình đứng chỉ đổi khung 6–12 lần mỗi giây (lính thở, lửa trại) nên vẽ lại 15 lần mỗi giây là đủ, không ai thấy khác mà máy đỡ nóng;
+       - có bảng che (bãi tối 72% phía sau) mà bãi không diễn gì: 4 lần mỗi giây.
+     Mỗi khung cũng nhẹ đi: không đo lại trang mỗi khung (kích thước thanh máu, bảng trận lấy từ ResizeObserver), ô đặt được và dấu đè chỉ tính lại khi đổi lá chọn,
+     tay bài chỉ đổi lớp khi chọn lá thay vì dựng lại 13 lá. ?fps=30 giới hạn để so. */
+  const OVL = $('overlay'), FPS = +(Q.get('fps') || 0);
+  const dongMuot = (ts) => S.busy || S.tt || S.vfx.length || S.floats.length || S.shake > 0 || S.hs > 0 || drag.id != null || S.coDi || ts < S.dong
+    || (S.storm && onField()) || CO.x || CO.y || CO.z !== 1 || CO.k;
   function frame(ts) {
     requestAnimationFrame(frame);
-    const yen = HAN30 && !S.busy && !S.tt && !S.vfx.length && S.hs <= 0 && S.shake <= 0 && drag.id == null;
-    if (yen && S.last && ts - S.last < (OVL.hidden ? 1000 / 30 : 1000 / 15) - 4) return;   // đang mở bảng (bãi tối 72% phía sau): 15 khung/giây
-    const dt = Math.min(0.05, (ts - (S.last || ts)) / 1000) * S.speed; S.last = ts;
+    if (S.busy || S.tt) S.dong = ts + 1500;   // giao tranh xong còn xác ngã, máu loang, chữ bay: vẽ mượt thêm một lúc
+    if (S.last) {
+      if (!OVL.hidden && !S.busy && !S.tt && !S.vfx.length) { if (ts - S.last < 246) return; }
+      else if (FPS) { if (ts - S.last < 1000 / FPS - 4) return; }
+      else if (!S.ve && !dongMuot(ts) && ts - S.last < 1000 / 15 - 4) return;
+      else if (ts - S.last < 12) return;   // màn 120 Hz (iPhone Pro): vẫn chỉ vẽ 60 khung/giây cho đỡ nóng
+    }
+    S.ve = false;
+    const dt = Math.min(0.1, (ts - (S.last || ts)) / 1000) * S.speed; S.last = ts;
     render(dt); ambStep();
   }
   // mưa bão (bản 10): trận tinh nhuệ, trùm, và 1/4 trận thường. Vệt mưa, màn tối, chớp là hình tạm vẽ bằng mã; tiếng mưa, sấm của ElevenLabs.
@@ -4160,7 +4293,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (S.tt) dt *= slowOf(S.tt, S.t - S.tt.t0);
     S.t += dt;
     runSteps(dt); tickToiTrang(); tickBrawl(); tickDeaths(); tickGore(); tickVfx(); tickCam(dt);
-    if (V) for (const side of ['ta', 'giac']) for (const u of V[side]) if (u) stepMove(u);
+    S.coDi = false; if (V) for (const side of ['ta', 'giac']) for (const u of V[side]) if (u) { stepMove(u); if (u.mv) S.coDi = true; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#0d0b10'; ctx.fillRect(0, 0, cw, ch);
     let sx = 0, sy = 0; if (S.shake > 0) { sx = (Math.random() - 0.5) * S.shake * 2; sy = (Math.random() - 0.5) * S.shake; S.shake = Math.max(0, S.shake - 0.35); }
@@ -4207,13 +4340,13 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const c = cellAt(x, y);
     if (S.sel.length && c >= 0) {
       const chk = E.canPlace(R, S.sel, c); if (!chk.ok) { toast(esc(chk.why)); return; }
-      if (touch && S.hover !== c) { setHover(c); toast('Chạm lại ô này để đánh ra', 1600); return; }
+      if (touch && S.hover !== c) { setHover(c); const xt = xemTruoc(); toast((xt ? xt + '<br>' : '') + 'Chạm lại ô này để đánh ra', xt ? 2600 : 1600); return; }
       placeAt(c); return;
     }
     S.infoBuff = null; renderInfo();
     const q = squadAt(x, y);
-    if (q) { S.pick = { side: q.side, cell: q.cell }; sfx('click'); }
-    else if (c >= 0 && live(V.ta[c])) { S.pick = { side: 'ta', cell: c }; sfx('click'); }
+    if (q) { S.pick = { side: q.side, cell: q.cell }; sfx('click'); xemQuan(); }
+    else if (c >= 0 && live(V.ta[c])) { S.pick = { side: 'ta', cell: c }; sfx('click'); xemQuan(); }
     else { S.pick = null; if (c < 0) xemBang(x, y, px, py); }
     renderAct();
   }
@@ -4316,16 +4449,30 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       '<p>Rác bù lính: ' + sw('racBu', true, 'có') + ' ' + sw('racBu', false, 'không') + '</p>' +
       '<p>Số lá chia: ' + [13, 8].map((n) => '<button class="btn ' + (CFG.handSize === n ? 'gold' : 'alt') + '" type="button" data-tay="' + n + '">' + n + ' lá' + (n === 8 ? ' (bộ cân cũ)' : '') + '</button>').join(' ') + ' <span class="muted">đổi là mở chuyến mới, giặc mạnh yếu theo số lá</span></p>' +
       '<p><b>Phím:</b> 1–9 chọn lá, Space kết lượt, D đổi, Esc bỏ chọn, M bản đồ.</p>' +
-      '<p class="muted">Bản thử: bản đồ, ô đá, rừng, phế tích, tường, tháp, lính, Ngai vẽ bằng PixelLab; hình nhân và lá bài của bản 3. Lá Lord, mốc bản đồ, tường một ô, mảnh phanh thây cắt từ lính đều là hình PixelLab. Lối mòn trên bản đồ, vũng và giọt máu, viền ô, vòng chọn, tối mép, vệt tên, khiên là hình tạm vẽ bằng mã. Âm thanh tạo bằng mã.</p>' +
-      '<div class="btns"><button class="btn" type="button" id="bOk" data-focus>Đã hiểu</button></div>';
+      '<p class="muted">Bản thử: bản đồ, ô đá, rừng, phế tích, tường, tháp, lính, Ngai vẽ bằng PixelLab; hình nhân và lá bài của bản 3. Lá Lord, mốc bản đồ, tường một ô, mảnh phanh thây cắt từ lính đều là hình PixelLab. Lối mòn trên bản đồ, vũng và giọt máu, viền ô, khung chọn chặng, tối mép, vệt tên, khiên là hình tạm vẽ bằng mã. Âm thanh tạo bằng mã.</p>' +
+      '<div class="btns"></div>';
   }
-  function openHelp() {
+  /* Luật (Founder 03/12: không bảng nào phải trượt): nội dung đổ vào các trang bằng cột CSS rộng đúng bề ngang bảng, cao đúng chỗ còn lại,
+     lật bằng nút ‹ › (hoặc phím mũi tên). Đổi cỡ màn thì tự đổ lại trang. */
+  function openHelp(trang) {
     const back2 = $('overlay').hidden ? null : S.reopen || (R.phase === 'map' ? () => openMap() : null);
-    panel(helpHtml(), (p) => {
+    const h = helpHtml(), i0 = h.indexOf('</h2>') + 5, i1 = h.lastIndexOf('<div class="btns">');
+    panel(h.slice(0, i0) + '<div class="sach"><div class="sach-ruot">' + h.slice(i0, i1) + '</div></div>' +
+      '<div class="btns sach-nut"><button class="btn alt" type="button" id="bTr">‹ Trang trước</button><span class="trang" id="sTrang"></span><button class="btn alt" type="button" id="bSau">Trang sau ›</button><button class="btn" type="button" id="bOk" data-focus>Đã hiểu</button></div>', (p) => {
+      const sach = p.querySelector('.sach'), ruot = p.querySelector('.sach-ruot'), G = 28; let n = 1, k = Math.max(0, +trang || 0);
+      const lat = (d) => { k = Math.max(0, Math.min(n - 1, k + d)); ruot.style.transform = 'translateX(' + (-k * (sach.clientWidth + G)) + 'px)'; p.querySelector('#sTrang').textContent = (k + 1) + ' / ' + n; p.querySelector('#bTr').disabled = k === 0; p.querySelector('#bSau').disabled = k >= n - 1; S.luatTrang = k; };
+      p._vua = (p) => {
+        sach.style.height = '120px';
+        const ah = choTrongBang(p) - (p.scrollHeight - parseFloat(getComputedStyle(p).paddingTop) - parseFloat(getComputedStyle(p).paddingBottom) - sach.offsetHeight) - 2;
+        sach.style.height = Math.max(120, Math.floor(ah)) + 'px'; ruot.style.columnWidth = sach.clientWidth + 'px'; ruot.style.columnGap = G + 'px';
+        n = Math.max(1, Math.round((ruot.scrollWidth + G) / (sach.clientWidth + G))); lat(0);
+      };
+      p.querySelector('#bTr').onclick = () => lat(-1); p.querySelector('#bSau').onclick = () => lat(1);
+      p.onkeydown = (e) => { if (e.key === 'ArrowLeft') lat(-1); else if (e.key === 'ArrowRight') lat(1); };
       p.querySelector('#bOk').onclick = () => { if (back2) back2(); else closePanel(); };
       const tl = p.querySelector('#bThaoLai'); if (tl) tl.onclick = () => { if (!tl.classList.contains('hoi')) { tl.classList.add('hoi'); tl.textContent = 'Chạm lần nữa: bỏ chuyến đang đi'; return; } closePanel(); newRun(0, true); };
       p.querySelectorAll('[data-tay]').forEach((b) => { b.onclick = () => { const n = +b.dataset.tay; if (n === CFG.handSize) return; E.deepAssign(CFG, n === 8 ? E.CAN8 : E.CAN13); closePanel(); newRun(); }; });
-      p.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; CFG.luat[k] = v === 'true' ? true : v === 'false' ? false : v; if (V) snapshot(true); renderAll(); openHelp(); }; });
+      p.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; CFG.luat[k] = v === 'true' ? true : v === 'false' ? false : v; if (V) snapshot(true); renderAll(); openHelp(S.luatTrang); }; });
     }, true);
   }
   $('bHelp').onclick = openHelp;
