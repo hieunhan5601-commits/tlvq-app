@@ -495,6 +495,10 @@ html.thap.hep .thao-vi, html.thap.hep .thao-nhac { font-size: 12.5px; line-heigh
 .bb-bar s { position: absolute; inset: 1px auto 1px 1px; width: 100%; max-width: calc(100% - 2px); background: #c0303e; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); transition: width .25s steps(5); }
 .bb-bar.boss s { background: #d0283c; }
 .bb-bar.ngai s { background: #c8382a; }
+/* ?bao=1: phần máu Ngai sắp mất khi Kết lượt (sọc đỏ sáng), số "−n" đỏ cạnh số máu */
+.bb-bar i.bao { position: absolute; top: 1px; bottom: 1px; background: repeating-linear-gradient(90deg, #ff5a4a 0 2px, #6a1a1e 2px 4px); }
+.bb-bar i.bao[hidden] { display: none; }
+.bb-n u.bao { color: #ff5a4a; text-decoration: none; margin-left: 4px; }
 html.thap .bb-hang { font-size: 13px; gap: 5px; } html.thap .bb-q { gap: 5px; } html.thap .bb-q .ico { width: 9px; height: 9px; } html.thap .bb-q b small { font-size: 10px; }
 html.thap .bb-bar { height: 5px; }
 html.phim .bang-bai { opacity: 0; }
@@ -548,7 +552,7 @@ html.bangbai.hep:not(.thap) .act { grid-column: 2; grid-row: 2; }
 <canvas id="cv" aria-label="Bãi chiến: bấm ô đá để đặt phé, bấm binh đoàn để xem phé của nó"></canvas>
 <!-- Bảng trên bãi (Founder 02/12 tối): máu trại / giáp trùm và chỉ số giặc nằm trên lều trại giặc (hoặc trên đầu trùm); Ngai, sát thương, giáp quân ta nằm trên Ngai. ui.js datBang() đặt chỗ mỗi khung. -->
 <div class="bang-bai giac" id="bbGiac" hidden><div class="bb-hang"><em class="bb-n" id="bbBarN"></em><span class="bb-q" id="bbQ"></span></div><div class="bb-bar" id="bbBarBox"><s id="bbBar"></s></div></div>
-<div class="bang-bai ta" id="bbTa" hidden><div class="bb-hang"><em class="bb-n" id="btBarN"></em><span class="bb-q" id="btQ"></span></div><div class="bb-bar ngai" id="btBarBox"><s id="btBar"></s></div></div>
+<div class="bang-bai ta" id="bbTa" hidden><div class="bb-hang"><em class="bb-n" id="btBarN"></em><span class="bb-q" id="btQ"></span></div><div class="bb-bar ngai" id="btBarBox"><s id="btBar"></s><i id="btBao" class="bao" hidden></i></div></div>
 <div class="hud">
   <header class="top" id="top">
     <div class="tl">
@@ -653,6 +657,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     pheThem: 3,       // thêm bao nhiêu toán giặc tối đa mỗi đợt (trên mức của ải); tay 13 lá cần giặc đông hơn
     vienDo: true,     // G1: viện binh đứng giữ Trại, đòn dư của ta phải qua viện binh rồi mới vào Trại (tổng quân giặc phải hạ như trước khi có G1)
     g1Can: { waves: 4, budget: 2 },   // G1 cân lại: giặc chỉ 8 toán ra đòn mỗi lượt nên dễ hẳn (máy tự chơi 47% → 76%); thêm một đợt, sức mỗi đợt ×2 → 57%. ?g1=tat về 3 đợt, sức ×1
+    // Đo độ khó rõ ràng (03/12 khuya, chỉ để máy đo, mặc định tắt): ngaiTran = trần Ngai mất mỗi Kết lượt (phần của Ngai tối đa);
+    // ngaiLa = mỗi phé giặc lọt tới Ngai chỉ trừ ngaiLa × số lá của phé (thay vì trọn đòn dư)
+    ngaiTran: 0, ngaiLa: 0, ngaiToan: 0,   // ngaiToan = mỗi toán giặc lọt tới Ngai trừ một phần cố định
     tienTuyen: 2,     // G1 (Founder 03/12 khuya, docs/PHE_GIAC_GON.md): giặc chỉ đứng 2 hàng đầu (8 ô); phé thừa chờ ở Trại thành viện binh, lấp ô trống đầu lượt sau. 4 = như cũ (?g1=tat)
     budget: { act: [500, 860, 940], step: 0.05, grow: 0.22, elite: 1.3 },   // (02/12 sau đăng lần 10: hạ từ 1000/1100 vì giặc dàn trận, biến hình ở trùm; máy tự chơi thắng ~45%) Sức mỗi đợt giặc: theo ải, theo bước trên bản đồ, đợt sau mạnh hơn
     trai: { act: [300, 520, 800], elite: 1.6 },
@@ -1146,7 +1153,12 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
           const h = hitUnit(C, t, d, null, u); h.side = 'vien'; h.cell = null; h.con = C.vien.filter(alive).length; d -= h.n; e.hits.push(h);
         }
         if (d > 0) {
-          if (foe === 'ta') { C.ngai.hp -= d; e.hits.push({ side: 'ngai', n: d, ram: u.bien === 'xe' }); }
+          if (foe === 'ta') {
+            if (CFG.ngaiLa) d = CFG.ngaiLa * (u.cards.length + ((u.bu && u.bu.length) || 0));
+            else if (CFG.ngaiToan) d = CFG.ngaiToan;   // mỗi toán giặc lọt tới Ngai trừ một phần cố định
+            if (CFG.ngaiTran && C.R) { const tr = Math.round(CFG.ngaiTran * C.R.ngaiMax); C.ngaiDa = C.ngaiDa || 0; d = Math.max(0, Math.min(d, tr - C.ngaiDa)); C.ngaiDa += d; }
+            if (d > 0) { C.ngai.hp -= d; e.hits.push({ side: 'ngai', n: d, ram: u.bien === 'xe' }); }
+          }
           else if (C.thanh) { C.thanh.hp -= d; e.hits.push({ side: 'thanh', n: d, ram: u.bien === 'xe' }); }
         }
         if (u.bien === 'phuong') {   // Phượng Huyết: hồi 1/2 số lính bên kia giết được (ta: hồi Ngai; giặc: hồi Trại hoặc giáp trùm)
@@ -1184,13 +1196,15 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function tongNow(R) { const F = R.F; if (CFG.luat.tongKet !== 'cuoi') return true; return F.def.kind === 'boss' ? F.turn % CFG.bossTong === 0 : wavesLeft(R) <= 0; }
   // Dự báo kết lượt: chạy giao tranh trên bản sao, không đụng trạng thái thật. fc.de: các cặp đè, chặt sẽ xảy ra; fc.hoa: các cặp trùng hệt, không ai đè.
   function forecast(R, ta, giac) {
-    const F = R.F, de = [], hoa = [], C = { R, F, ta: cloneB(ta || F.ta), giac: cloneB(giac || F.giac), vien: (F.vien || []).map((u) => Object.assign({}, u)), ngai: { hp: R.ngai }, thanh: F.thanh ? { hp: F.thanh.hp } : null,
-      ev: (e) => { if (e.t === 'de') de.push(e); else if (e.t === 'hoa') hoa.push(e); }, cleanNow: has(R, 'clean_hand') && F.hand.length === 0, tong: tongNow(R) };
+    const F = R.F, de = [], hoa = [], lot = [], C = { R, F, ta: cloneB(ta || F.ta), giac: cloneB(giac || F.giac), vien: (F.vien || []).map((u) => Object.assign({}, u)), ngai: { hp: R.ngai }, thanh: F.thanh ? { hp: F.thanh.hp } : null,
+      ev: (e) => { if (e.t === 'de') de.push(e); else if (e.t === 'hoa') hoa.push(e);
+        else if (e.t === 'atk' && e.side === 'giac') { const n = e.hits.reduce((s, h) => s + (h.side === 'ngai' ? h.n : 0), 0); if (n > 0) lot.push({ cell: e.cell, id: e.id, n }); } },   // lot: toán giặc có đòn lọt tới Ngai (?bao=1)
+      cleanNow: has(R, 'clean_hand') && F.hand.length === 0, tong: tongNow(R) };
     const ta0 = boardSuc(R, C.ta), g0 = boardSuc(R, C.giac);
     combatCore(C);
     const ta1 = boardSuc(R, C.ta), g1 = boardSuc(R, C.giac);
     return { ngai: R.ngai - Math.max(0, C.ngai.hp),   // âm khi Phượng Huyết hồi máu Ngai: máy tự chơi cũng tính giá trị hồi máu
-       thanh: F.thanh ? F.thanh.hp - Math.max(0, C.thanh.hp) : 0, taLost: ta0 - ta1, giacLost: g0 - g1, taAfter: ta1, giacAfter: g1, de, hoa,
+       thanh: F.thanh ? F.thanh.hp - Math.max(0, C.thanh.hp) : 0, taLost: ta0 - ta1, giacLost: g0 - g1, taAfter: ta1, giacAfter: g1, de, hoa, lot,
       taDead: C.ta.filter((u) => u && !alive(u)).length, giacDead: C.giac.filter((u) => u && !alive(u)).length, giacLeft: C.giac.filter(alive).length, thanhLeft: C.thanh ? C.thanh.hp : null };
   }
 
@@ -1947,6 +1961,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   if (Q.get('racBu')) CFG.luat.racBu = Q.get('racBu') !== '0';
   if (Q.get('tay') === '8') E.deepAssign(CFG, E.CAN8);   // số lá chia: mặc định 13 (Founder 02/12), ?tay=8 về bộ cân cũ
   if (Q.get('g1') === 'tat') CFG.tienTuyen = 4;   // G1 (03/12 khuya): giặc chỉ đứng 2 hàng đầu, phé thừa thành viện binh ở Trại; ?g1=tat giặc đứng đủ 4 hàng như cũ
+  if (+Q.get('ngai') >= 2) CFG.ngaiToan = Math.round(CFG.ngaiHp / +Q.get('ngai'));   // ?ngai=10 (03/12 khuya, docs/KHO_MA_RO.md hướng B): Ngai chia 10 phần, mỗi toán giặc lọt tới Ngai mất 1 phần (60), thay cho trọn đòn dư
+  const BAO = Q.get('bao') === '1';   // ?bao=1 (03/12 khuya, đề xuất docs/KHO_MA_RO.md hướng A): trước Kết lượt thấy Ngai sắp mất bao nhiêu, toán giặc nào đánh tới Ngai
   const S = { ve: true, dong: 0, coDi: false, sel: [], busy: false, speed: +(Q.get('speed') || 1), auto: Q.has('auto'), steps: [], step: null, stepT: 0, t: 0, last: 0,
     floats: [], manh: [], corpses: [], hover: -1, pick: null, infoBuff: null, shake: 0, pv: null, pop: {}, rise: {}, kick: {}, lua: {}, sang: {}, nhanLord: {}, hen: [], tally: null, goldShown: null, tran: false, tq0: null };
   let R = null, V = null;
@@ -2457,9 +2473,24 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     datHtml($('btQ'), '<span class="sat" title="Tổng sát thương quân ta"><img class="ico px" alt="" src="' + IMG.bieu_fight + '"><b>' + so(S.tq.sat, pv && pv.sat) + '</b></span><span class="giap" title="Tổng giáp quân ta">' + KHIEN + '<b>'
       + (S.tran && S.tq0 ? S.tq.giap + '<small>/</small>' + S.tq0.giap : so(S.tq.giap, pv && pv.giap)) + '</b></span>');
     const ng = Math.max(0, Math.round(V.ngai)), ngM = Math.max(ng, R.ngaiMax || ng || 1);
-    $('btBar').style.width = (100 * ng / ngM) + '%'; datHtml($('btBarN'), String(ng));
+    $('btBar').style.width = (100 * ng / ngM) + '%'; if (BAO) baoNgai(); else datHtml($('btBarN'), String(ng));
   }
-  const datHtml = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h; };   // chỉ ghi khi đổi (bảng trên bãi đặt lại chỗ mỗi khung)
+  const datHtml = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h; };
+  // ?bao=1: dự báo Kết lượt của lượt đang chơi (đang chạm ô xem trước thì theo nước sắp đặt). Chỉ tính lại khi thế trận đổi.
+  function baoFc() {
+    if (!BAO || !inFight() || S.tran || S.busy || R.F.over) return null;
+    if (S.pv && S.pv.ok && S.pv.fc1) return S.pv.fc1;
+    const F = R.F, sig = (B) => B.map((u) => u && E.alive(u) ? u.id + ':' + u.hp + ':' + (u.bu ? u.bu.length : 0) : '-').join(',');
+    const k = F.turn + '|' + R.ngai + '|' + F.hand.length + '|' + F.plays + '|' + sig(F.ta) + '|' + sig(F.giac) + '|' + (F.vien || []).length;
+    if (S.baoK !== k) { S.baoK = k; S.baoF = E.forecast(R); }
+    return S.baoF;
+  }
+  function baoNgai() {   // thanh máu Ngai trên bãi: khúc đỏ sọc = phần sắp mất, chữ đỏ "−n" (mất hết: "−n THUA")
+    const el = $('btBao'); if (!el) return;
+    const fc = baoFc(), ng = Math.max(0, Math.round(V ? V.ngai : R.ngai)), ngM = Math.max(ng, R.ngaiMax || ng || 1), mat = fc ? Math.min(ng, Math.max(0, Math.round(fc.ngai))) : 0;
+    el.hidden = !mat; if (mat) { el.style.left = (100 * (ng - mat) / ngM) + '%'; el.style.width = (100 * mat / ngM) + '%'; }
+    datHtml($('btBarN'), mat ? ng + '<u class="bao">−' + mat + (mat >= ng ? ' THUA' : '') + '</u>' : String(ng));
+  }   // chỉ ghi khi đổi (bảng trên bãi đặt lại chỗ mỗi khung)
   const KHIEN = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v6c0 3-3 5-6 6-3-1-6-3-6-6z" fill="#3c5a78" stroke="#050308" stroke-width="1.5"/><path d="M8 3.5v9M4 6h8" stroke="#9fc3e6" stroke-width="1.2"/></svg>';
   function renderTop() {
     const gold = S.goldShown != null ? S.goldShown : R.gold;
@@ -4019,6 +4050,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
         if ((e.w.side === 'ta' && e.w.cell === S.hover) || (e.l.side === 'ta' && e.l.cell === S.hover)) mark[(e.w.side === 'giac' ? e.w : e.l).cell] = { t: 'HOÀ', col: HOA_MAU };
       }
     }
+    const bao = {}, fb = baoFc(); if (fb) for (const l of fb.lot) bao[l.cell] = { t: '−' + l.n, col: '#ff5a4a' };   // ?bao=1: toán giặc có đòn lọt tới Ngai: viền đỏ, số máu Ngai nó lấy
+    if (BAO) baoNgai();
     if (S.tt) return;   // cảnh tới trắng: không hiện số bài
     // Cỡ nhãn tính theo điểm máy như khi bãi vẽ đủ mật độ (f = dpr0 / dpr), rồi đổi về điểm bãi: bãi vẽ thưa hơn (fitCam) thì nhãn vẫn giữ cỡ cũ trên màn.
     const M = ctx.getTransform(), f = dpr0 / dpr, kq = (n) => n / f, k = kq(Math.max(1, Math.round(M.a * f * 1.9 * nhanK()))), kG = Math.max(k, kq(Math.round(dpr0))), rows = [];   // nhãn giặc cao ít nhất 11 điểm màn hình
@@ -4043,7 +4076,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     }
     for (const u of V.giac) {
       if (!live(u)) continue;
-      const L = laneOf(u.cell), m = mark[u.cell] || sm[u.cell], on = u.cell === pickG, gy = gyM[u.cell];
+      const L = laneOf(u.cell), m = mark[u.cell] || sm[u.cell] || bao[u.cell], on = u.cell === pickG, gy = gyM[u.cell];
       if (!(NHAN_DU || front[L] === u || L === laneP || m)) { sau[L]++; if (gy) sauGy[L]++; continue; }   // Đ3: toán sau đè được không bung nhãn (đỡ rối), chip +n của làn sáng vàng
       const [x, y] = squadTop(u);
       const kh = D_KHOA ? khoaNhan(u) : null, mo = !!kh && on;   // đang chạm: nhãn mở đủ lá
