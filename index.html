@@ -1951,9 +1951,11 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const thanhUV = () => THANH_UV;   // đích của đòn đánh vào trại / trùm: trùm đứng giữa, đúng chỗ lều trại của trận thường (Founder 02/12 tối: không đứng ở góc)   // trại giặc lùi từ u 21,6 ra sau hàng giặc cuối (u 22,2); rừng chỉ bắt đầu từ u ~25,5
   const FRONT = 12.7, BACK = 8.8;
   // khung camera (toạ độ thế giới): Ngai, bàn ta, quân ta, cả lưới giặc kèm nhãn phé trên đầu (y ~120). Trước {760, 468, 1160, 560}: mép trên y 188 nên nhãn giặc nằm ngoài khung, chui dưới thanh trên và bảng trận góc phải.
-  const FOCUS0 = { x: 755, y: 408, w: 1080, h: 580 }, FOCUS = Object.assign({}, FOCUS0);
+  // ?khung=0.8 chỉ để xem thử (Founder 03/12 tối hỏi bỏ bớt cây cho bãi to, lá bài rõ hơn): thu khung camera, bãi phóng 1/khung lần, rìa bãi ra ngoài màn (kéo bãi để xem)
+  const KHUNG = Math.min(1, Math.max(0.5, +Q.get('khung') || 1));
+  const FOCUS0 = { x: 755, y: 408, w: 1080 * KHUNG, h: 580 * KHUNG }, FOCUS = Object.assign({}, FOCUS0);
   // Trận trùm (Founder 02/12 tối: "phạm vi hiển thị cho đúng chất 1 trận đấu trùm"): khung nhìn nới lên trên để thấy trọn trùm cao 121 điểm đứng sau lưới giặc
-  const FOCUS_TRUM = { x: 760, y: 384, w: 1090, h: 628 };   // trước {760, 468, 1160, 560}: lưới giặc lùi về sau nên khung dời lên
+  const FOCUS_TRUM = { x: 760, y: 384, w: 1090 * KHUNG, h: 628 * KHUNG };   // trước {760, 468, 1160, 560}: lưới giặc lùi về sau nên khung dời lên
   const ease = (q) => q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ICON = { fight: '⚔', elite: '✠', shop: '⚖', rest: '♨', event: '?', boss: '☠' };
@@ -3825,7 +3827,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     return o;
   }
   const HOA_MAU = '#b9b4a8';   // trùng hệt, không ai đè: xám, khác vàng (ta đè) và đỏ (giặc đè)
-  const NHAN_DU = Q.get('nhan') === 'du';   // ?nhan=du: hiện đủ phé mọi binh đoàn giặc như trước 02/12 lần 3
+  const NHAN_DU = Q.get('nhan') === 'du';
+  const NHAN_TO = Math.min(2, Math.max(1, +Q.get('nhanTo') || 1));   // ?nhanTo=1.5 chỉ để xem thử: nhãn lá bài trên bãi to hơn mà bãi giữ nguyên   // ?nhan=du: hiện đủ phé mọi binh đoàn giặc như trước 02/12 lần 3
   function fanCards(cards, cx, by, alpha) {
     const n = cards.length, step = 18, x0 = cx - ((n - 1) * step + 52) / 2;
     ctx.globalAlpha = alpha;
@@ -3858,7 +3861,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     }
     if (S.tt) return;   // cảnh tới trắng: không hiện số bài
     // Cỡ nhãn tính theo điểm máy như khi bãi vẽ đủ mật độ (f = dpr0 / dpr), rồi đổi về điểm bãi: bãi vẽ thưa hơn (fitCam) thì nhãn vẫn giữ cỡ cũ trên màn.
-    const M = ctx.getTransform(), f = dpr0 / dpr, kq = (n) => n / f, k = kq(Math.max(1, Math.round(M.a * f * 1.9))), kG = Math.max(k, kq(Math.round(dpr0))), rows = [];   // nhãn giặc cao ít nhất 11 điểm màn hình
+    const M = ctx.getTransform(), f = dpr0 / dpr, kq = (n) => n / f, k = kq(Math.max(1, Math.round(M.a * f * 1.9 * NHAN_TO))), kG = Math.max(k, kq(Math.round(dpr0))), rows = [];   // nhãn giặc cao ít nhất 11 điểm màn hình
     const fsM = kq(Math.max(Math.round(20 * M.a * f), Math.round(12 * dpr0)));   // cỡ chữ ĐÈ / CHẶT trên nhãn
     const add = (cards, x, y, a, edge, m, kk) => { const bw = rowW(cards) * kk, h = (BGH + 2) * kk, sx = M.a * x + M.e, sy = M.d * y + M.f; rows.push({ cards, a, edge, m, k: kk, bw, w: bw, h, mt: m && !m.sel ? fsM + kk : 0, x: Math.round(sx - bw / 2), y: Math.round(sy - h), top: a === 1 }); return rows[rows.length - 1]; };
     for (let c = 0; c < 16; c++) {
