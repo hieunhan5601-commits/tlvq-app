@@ -461,6 +461,7 @@ html.thap .tools { gap: 3px; }
 .thao.lac { animation: thaoLac .32s; }
 @keyframes thaoLac { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .card.thao-la { box-shadow: 0 0 0 3px var(--gold), 0 0 14px 2px rgba(255, 210, 90, .8); animation: thaoNhay 1s steps(2) infinite; z-index: 2; }
+.card.goi { outline: 3px dashed var(--gold); outline-offset: 2px; z-index: 2; }   /* Đ2 bản thử (?doc=cham): lá trên tay phá được toán giặc vừa chạm */
 .btn.thao-nut { animation: thaoNut 1s steps(2) infinite; }
 @keyframes thaoNhay { 50% { box-shadow: 0 0 0 3px rgba(232, 197, 71, .35), 0 0 4px 0 rgba(255, 210, 90, .2); } }
 @keyframes thaoNut { 50% { box-shadow: 0 0 0 3px var(--gold); } }
@@ -1933,6 +1934,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   window.__TL9 = { R: () => R, V: () => V, renderAll: () => renderAll(), rebuild: () => { V = null; snapshot(false); },
     place: (cell, cards) => { S.sel = cards.slice(); placeAt(cell); }, S: () => S, closePanel: () => closePanel(),
     go: (id) => goNode(id), reward: () => openReward(), deck: () => deckView(), cam: () => cam, map: () => openMap(), ev: () => openEvent(),
+    goiY: () => goiY(), cham: (cell) => chamGiac(cell),   // bản thử đọc thế trận (?doc=), tools/thu_doc_the_tran.cjs
     adv: (sec) => { S.speed = 0; for (let k = 0; k < Math.round(sec * 60); k++) render(1 / 60); return S.t; } };   // chỉ để kiểm thử: dừng đồng hồ, tự bước từng khung
   Object.defineProperty(S, 'R', { get: () => R });
   Object.defineProperty(S, 'V', { get: () => V });
@@ -1951,11 +1953,16 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const thanhUV = () => THANH_UV;   // đích của đòn đánh vào trại / trùm: trùm đứng giữa, đúng chỗ lều trại của trận thường (Founder 02/12 tối: không đứng ở góc)   // trại giặc lùi từ u 21,6 ra sau hàng giặc cuối (u 22,2); rừng chỉ bắt đầu từ u ~25,5
   const FRONT = 12.7, BACK = 8.8;
   // khung camera (toạ độ thế giới): Ngai, bàn ta, quân ta, cả lưới giặc kèm nhãn phé trên đầu (y ~120). Trước {760, 468, 1160, 560}: mép trên y 188 nên nhãn giặc nằm ngoài khung, chui dưới thanh trên và bảng trận góc phải.
-  // ?khung=0.8 chỉ để xem thử (Founder 03/12 tối hỏi bỏ bớt cây cho bãi to, lá bài rõ hơn): thu khung camera, bãi phóng 1/khung lần, rìa bãi ra ngoài màn (kéo bãi để xem)
-  const KHUNG = Math.min(1, Math.max(0.5, +Q.get('khung') || 1));
-  const FOCUS0 = { x: 755, y: 408, w: 1080 * KHUNG, h: 580 * KHUNG }, FOCUS = Object.assign({}, FOCUS0);
+  // Founder 03/12 tối hỏi bỏ bớt cây cho bãi to, lá bài trên sân rõ hơn; xem ảnh so sánh rồi duyệt A + B ("a + b được"): màn thấp (điện thoại ngang, cao dưới 560 điểm)
+  // phóng bãi 1,25× (khung camera ×0,8, rìa cây tự ra ngoài màn, kéo bãi để xem góc) và nhãn lá bài trên bãi ×1,5; màn to giữ như cũ.
+  // ?khung=… ?nhanTo=… để thử số khác (?khung=1&nhanTo=1 về như trước).
+  const QK = +Q.get('khung'), QN = +Q.get('nhanTo');
+  const khungK = () => QK ? Math.min(1, Math.max(0.5, QK)) : AH() < 560 && !ROOT.classList.contains('thao-on') ? 0.8 : 1;   // Thao Trường giữ khung cũ: ô hướng dẫn cần chỗ, phóng thì che giặc trên iPhone SE
+  const nhanK = () => QN ? Math.min(2, Math.max(1, QN)) : AH() < 560 ? 1.5 : 1;
+  const KHUNG_DY = 100;   // phóng bãi thì dời tâm khung xuống ((1 − khung) × 100 điểm ảnh bãi) cho Ngai và Lord trên nóc không chui dưới tay bài
+  const FOCUS0 = { x: 755, y: 408, w: 1080, h: 580 }, FOCUS = Object.assign({}, FOCUS0);
   // Trận trùm (Founder 02/12 tối: "phạm vi hiển thị cho đúng chất 1 trận đấu trùm"): khung nhìn nới lên trên để thấy trọn trùm cao 121 điểm đứng sau lưới giặc
-  const FOCUS_TRUM = { x: 760, y: 384, w: 1090 * KHUNG, h: 628 * KHUNG };   // trước {760, 468, 1160, 560}: lưới giặc lùi về sau nên khung dời lên
+  const FOCUS_TRUM = { x: 760, y: 384, w: 1090, h: 628 };   // trước {760, 468, 1160, 560}: lưới giặc lùi về sau nên khung dời lên
   const ease = (q) => q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ICON = { fight: '⚔', elite: '✠', shop: '⚖', rest: '♨', event: '?', boss: '☠' };
@@ -2292,20 +2299,22 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
      Tỉ lệ từ 2 trở lên (màn to) giữ vẽ đủ để còn phóng nguyên lần. ?net vẽ đủ như cũ để so. */
   let dpr0 = 1;   // mật độ điểm thật của máy (tối đa 3)
   function datCo(d) { const w = Math.round(AW() * d), h = Math.round(AH() * d); dpr = d; if (cw !== w || ch !== h || cv.width !== w || cv.height !== h) { cw = w; ch = h; cv.width = cw; cv.height = ch; } }
-  function tiLe(d, avC) { const w = AW() * d, av = avC * d; let s = Math.min(w / FOCUS.w, av / FOCUS.h); const on = s < Math.min(av / FOCUS.h, w / 640) * 0.8; if (on) s = Math.min(av / FOCUS.h, w / 640); return [s, on]; }
+  function tiLe(d, avC) { const K = khungK(), fw = FOCUS.w * K, fh = FOCUS.h * K, w = AW() * d, av = avC * d; let s = Math.min(w / fw, av / fh); const on = s < Math.min(av / fh, w / 640) * 0.8; if (on) s = Math.min(av / fh, w / 640); return [s, on]; }
+  const focY = () => FOCUS.y + (1 - khungK()) * KHUNG_DY;
   function fitCam() {
     const ins = insets(), avC = Math.max(160, AH() - ins.top - ins.bottom), sDu = tiLe(dpr0, avC)[0];
     datCo(!Q.has('net') && sDu > 1.02 && sDu < 2 ? dpr0 / sDu : dpr0);
     const avH = avC * dpr; let [s, on] = tiLe(dpr, avC); PAN.on = on;
     s = s >= 3 ? Math.floor(s) : s >= 2 ? Math.floor(s * 2) / 2 : Math.abs(s - 1) < 0.02 ? 1 : Math.max(0.3, s);
     if (on) { const half = cw / s / 2; PAN.lo = FOCUS.x - FOCUS.w / 2 + half; PAN.hi = FOCUS.x + FOCUS.w / 2 - half; }
-    else { PAN.lo = FOCUS.x - PAN_R.x; PAN.hi = FOCUS.x + PAN_R.x; }
-    PAN.vlo = FOCUS.y - PAN_R.y; PAN.vhi = FOCUS.y + PAN_R.y;
+    const K = khungK(), rx = PAN_R.x + (1 - K) * FOCUS.w / 2, ry = PAN_R.y + (1 - K) * FOCUS.h / 2, fy = focY();   // phóng bãi: nới tầm kéo để kéo tới trọn Ngai, Trại
+    if (!on) { PAN.lo = FOCUS.x - rx; PAN.hi = FOCUS.x + rx; }
+    PAN.vlo = fy - ry; PAN.vhi = fy + ry;
     const che = on ? 'hep' : 'vua';
-    if (PAN.che !== che) { PAN.che = che; PAN.cx = on ? 690 : FOCUS.x + PAN_LUU.x; PAN.cy = FOCUS.y + PAN_LUU.y; }   // đổi khổ (xoay máy): về chỗ mặc định của khổ mới
+    if (PAN.che !== che) { PAN.che = che; PAN.cx = on ? 690 : FOCUS.x + PAN_LUU.x; PAN.cy = fy + PAN_LUU.y; }   // đổi khổ (xoay máy): về chỗ mặc định của khổ mới
     PAN.cx = kep(PAN.cx, PAN.lo, PAN.hi); PAN.cy = kep(PAN.cy, PAN.vlo, PAN.vhi);
     cam.s0 = s; cam.cx0 = PAN.cx; cam.cy0 = PAN.cy; cam.sy0 = ins.top * dpr + avH / 2;
-    cam.sx0 = PAN.on ? cw / 2 : Math.min(cw / 2, Math.max(FOCUS.w * s / 2, (cw - THAO_CAM.w * dpr) / 2));   // chừa chỗ ô hướng dẫn bên phải
+    cam.sx0 = PAN.on ? cw / 2 : Math.min(cw / 2, Math.max(FOCUS.w * K * s / 2, (cw - THAO_CAM.w * dpr) / 2));   // chừa chỗ ô hướng dẫn bên phải
     applyCam();
     paintVignette();
     const tl = $('top').querySelector('.tl'), cs = getComputedStyle(ROOT);
@@ -2322,7 +2331,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   }
   function panTo(x, y) {   // kéo bãi: chỉ dời camera, không đo lại khung
     PAN.cx = kep(x, PAN.lo, PAN.hi); PAN.cy = kep(y, PAN.vlo, PAN.vhi); cam.cx0 = PAN.cx; cam.cy0 = PAN.cy; applyCam();
-    if (!PAN.on) { PAN_LUU.x = PAN.cx - FOCUS.x; PAN_LUU.y = PAN.cy - FOCUS.y; }
+    if (!PAN.on) { PAN_LUU.x = PAN.cx - FOCUS.x; PAN_LUU.y = PAN.cy - focY(); }
   }
   function applyCam() {
     S.ve = true;
@@ -2468,15 +2477,24 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       const x = Math.max(sal + 4, Math.min(AW() - sar - 4 - w, Math.round(ax - w / 2)));
       let y = Math.max(4, Math.min(Math.min(AH() - ins.bottom, BB.day || 1e9) - h - 2, Math.round(ay - h - 3)));   // ins.top gồm cả hàng nút trên cùng: chỉ tránh nhóm nút bằng tlR bên dưới
       if (tlR && x < tlR.x + 4 && y < tlR.y + 4) y = tlR.y + 4;   // không đè nút công cụ góc trên trái
-      const k = x + ',' + y;
-      if (BB[key] !== k) { BB[key] = k; BB[key + 'r'] = [x, y, w, h]; el.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+      datXY(el, key, x, y, w, h);
     };
-    dat($('bbGiac'), 'g', ...dinhGiac());
+    const datXY = (el, key, x, y, w, h) => { const k = x + ',' + y; if (BB[key] !== k) { BB[key] = k; BB[key + 'r'] = [x, y, w, h]; el.style.transform = 'translate(' + x + 'px,' + y + 'px)'; } };
+    const gEl = $('bbGiac'), [gx, gy] = dinhGiac(), [, gay] = S.w2s(gx, gy), [gw, gh] = ktOf(gEl);
+    if (gay - gh - 3 >= 4) dat(gEl, 'g', gx, gy);
+    else {   // phóng bãi 1,25× trên điện thoại (03/12 tối): nóc lều / đầu trùm sát mép trên, không còn chỗ phía trên → thanh nằm ngang nóc, bên phải hình (hết chỗ thì bên trái), không đè hình
+      const hw = beGiac(), pR = Math.round(S.w2s(gx + hw, gy)[0]) + 4, pL = Math.round(S.w2s(gx - hw, gy)[0]) - 4 - gw;
+      datXY(gEl, 'g', pR + gw <= AW() - sar - 4 ? pR : Math.max(sal + 4, pL), Math.max(4, Math.round(gay)), gw, gh);
+    }
     // Ngai: trên nóc là chỗ Lord đầu hàng đứng. Founder 03/12: thanh phe ta phải "nằm yên trên thành", nên neo cố định giữa thân Ngai,
     // không đổi bên theo mép màn, không bị dòng gợi ý đẩy lên (chỉ kẹp trong màn khi Ngai ra sát mép)
     const tEl = $('bbTa'), [w, h] = ktOf(tEl), [ax, ay] = S.w2s(...thanNgai());
-    const x = Math.max(sal + 4, Math.min(AW() - sar - 4 - w, Math.round(ax - w / 2)));
-    const y = Math.max(4, Math.min(AH() - 4 - h, Math.round(ay - h / 2))), k = x + ',' + y;
+    let x = Math.max(sal + 4, Math.min(AW() - sar - 4 - w, Math.round(ax - w / 2)));
+    const yMax = Math.min(AH() - 4, (BB.day || 1e9) - 2) - h, y = Math.max(4, Math.min(yMax, Math.round(ay - h / 2)));
+    if (Math.round(ay - h / 2) > yMax && (R.buffs || []).length) {   // Ngai chui dưới tay bài (bãi phóng trên điện thoại): thanh dừng trên tay bài thì dời sang trái hàng Lord, không đè Lord
+      const k1 = S.w2s(1, 0)[0] - S.w2s(0, 0)[0], lx = Math.round(S.w2s(...buffPos(0))[0] - 22 * k1) - 4 - w; x = Math.max(sal + 4, Math.min(x, lx));
+    }
+    const k = x + ',' + y;   // phóng bãi (03/12 tối): Ngai xuống sát tay bài thì thanh dừng ngay trên tay bài
     if (BB.t !== k) { BB.t = k; BB.tr = [x, y, w, h]; tEl.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
   }
   function ngaiKhung() {   // khung có hình của Ngai (bỏ phần trong suốt), đo một lần
@@ -2513,6 +2531,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     }
     return false;
   }
+  const beGiac = () => V.thanh.kind === 'boss' ? (R.act === 0 && trumHinh() ? 34 : 24) : 50;   // nửa bề ngang hình trùm / lều (điểm ảnh bãi), cùng số với tools/soi_thanh_mau.cjs
   function dinhGiac() {   // điểm thế giới ngay trên nóc lều trại giặc / đầu trùm
     const [x, y] = iso(...thanhUV());
     if (V.thanh.kind === 'boss') return [x, y - trumCao()];
@@ -2546,11 +2565,12 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const st = Math.floor(step(c, n) * d) / d;   // bước giữa hai lá: số nguyên điểm màn hình
     el.style.setProperty('--cs', c); el.style.setProperty('--ov', (n > 1 ? st - 52 * c : 0) + 'px');
   }
+  const goiLa = (c) => !!(S.goi && S.goi.V === V && !S.sel.length && S.goi.cs.includes(c));   // Đ2 (?doc=cham): lá gợi ý sau khi chạm toán giặc
   function renderHand() {
     const F = R.F, el = $('hand'), khoa = F.hand.map((c) => c + (R.an[c] || '')).join() + '|' + (thaoBuoc() ? S.thao.i : '');
     // Founder 03/12 (60 khung/giây cả lúc xếp bài): bài trên tay không đổi (chỉ chọn, bỏ chọn lá) thì chỉ đổi lớp từng lá, không dựng lại 13 lá rồi đo lại tay bài
     if (el.dataset.k === khoa && el.children.length === F.hand.length) {
-      for (const d of el.children) { const c = +d.dataset.c; d.classList.toggle('sel', S.sel.includes(c)); d.classList.toggle('off', S.busy || F.over); d.classList.toggle('thao-la', !S.sel.includes(c) && thaoLa(thaoBuoc()).includes(E.base(c))); }
+      for (const d of el.children) { const c = +d.dataset.c; d.classList.toggle('sel', S.sel.includes(c)); d.classList.toggle('off', S.busy || F.over); d.classList.toggle('thao-la', !S.sel.includes(c) && thaoLa(thaoBuoc()).includes(E.base(c))); d.classList.toggle('goi', goiLa(c)); }
       renderAct(); return;
     }
     el.dataset.k = khoa; el.innerHTML = '';
@@ -2559,6 +2579,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       if (S.sel.includes(c)) d.classList.add('sel');
       if (S.busy || F.over) d.classList.add('off');
       if (!S.sel.includes(c) && thaoLa(thaoBuoc()).includes(E.base(c))) d.classList.add('thao-la');
+      if (goiLa(c)) d.classList.add('goi');
       d.dataset.c = c;
       const go = () => { if (performance.now() - RE.het < 450) return; toggle(c); };   // vừa rê ngón chọn xong thì bỏ cú bấm kèm theo
       d.onclick = go; d.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
@@ -2566,7 +2587,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     });
     fitHand(); renderAct();
   }
-  const NHO = { vc: null, vk: '', sm: null, sk: '' };   // nhớ kết quả theo lá đang chọn (trước đây tính lại mỗi khung vẽ)
+  const NHO = { vc: null, vk: '', sm: null, sk: '', bo: null, bk: '', g: null, gk: '' };   // nhớ kết quả theo lá đang chọn (trước đây tính lại mỗi khung vẽ)
   const khoaChon = () => S.sel.join() + '|' + R.F.plays + '|' + R.F.turn + '|' + R.F.hand.length;
   function validCells() {
     if (!S.sel.length || S.busy || !inFight()) return [];
@@ -3176,7 +3197,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function thaoBo() { E.skipThao(R); S.thao = null; thaoLuu(); V = null; S.busy = false; closePanel(); renderAll(); thaoShow(); openStartLord(); }
   function thaoShow() {
     const box = $('thao'), b = thaoBuoc(); box.hidden = !b || !!S.tran;   // giao tranh đang diễn thì cất ô hướng dẫn cho thông báo trận hiện rõ (màn giới thiệu đội hình khi đặt quân vẫn giữ ô)
-    $('thaoNhac').hidden = true; if (ROOT.classList.contains('thao-on') !== !!b) { ROOT.classList.toggle('thao-on', !!b); datDay(); }
+    $('thaoNhac').hidden = true; if (ROOT.classList.contains('thao-on') !== !!b) { ROOT.classList.toggle('thao-on', !!b); datDay(); if (!QK && AH() < 560) { PAN.che = ''; fitCam(); } }
     // ô hướng dẫn nằm bên phải, trên nút Kết lượt: camera dời bãi sang trái chừng bề rộng ô để ô không che quân hai bên (chỉ khi bãi còn chỗ trống hai bên)
     const rw = b && !box.hidden ? Math.round(AW() - box.offsetLeft + 8) : b ? THAO_CAM.w : 0;
     if (rw !== THAO_CAM.w) { THAO_CAM.w = rw; fitCam(); }
@@ -3236,7 +3257,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function toggle(c) {
     if (S.busy || R.F.over) return;
     if (!S.sel.includes(c) && thaoChan('toggle', c)) return;
-    S.sel = S.sel.includes(c) ? S.sel.filter((x) => x !== c) : S.sel.concat(c);
+    S.sel = S.sel.includes(c) ? S.sel.filter((x) => x !== c) : S.sel.concat(c); S.goi = null;
     sfx('select', S.sel.length); S.pick = null; S.infoBuff = null; renderInfo();
     S.pv = S.hover >= 0 && S.sel.length && E.canPlace(R, S.sel, S.hover).ok ? E.preview(R, S.sel, S.hover) : null;
     renderHand();
@@ -3799,13 +3820,15 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const k = r.k, bw = r.bw;
     ctx.globalAlpha = r.a; ctx.fillStyle = '#050308'; ctx.fillRect(r.x, r.y, bw, r.h);
     let x = r.x + k;
+    if (r.tag) { ctx.fillStyle = r.tag.bg; ctx.fillRect(r.x, r.y, r.tw, r.h); ctx.font = r.fs + 'px VT323, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = r.tag.fg; ctx.fillText(r.tag.t, Math.round(r.x + r.tw / 2), Math.round(r.y + r.h - 2 * k)); ctx.fillStyle = '#050308'; x += r.tw; }   // Đ1 (?doc=khoa)
     for (const c of r.cards) { const id = E.base(c), w = BGW(id); ctx.drawImage(img.la_do, (id >> 2) * 52 + 4, (id & 3) * 74 + 3, w, BGH, x, r.y + k, w * k, BGH * k); x += (w + 1) * k; }
     if (r.more) {   // chip "+n": số binh đoàn giặc đứng sau toán đầu làn (bấm vào để xem cả làn)
       const x0 = r.x + bw + k, cw = r.w - bw - k;
       ctx.fillRect(x0, r.y, cw, r.h); ctx.globalAlpha = Math.min(1, r.a + 0.1);
-      txt(r.more, x0 + cw / 2, r.y + r.h - 2 * k, r.fs, '#d8b4a4');
+      txt(r.more, x0 + cw / 2, r.y + r.h - 2 * k, r.fs, r.moreGy ? '#e8c547' : '#d8b4a4');
+      if (r.moreGy) { ctx.globalAlpha = 1; ctx.strokeStyle = '#e8c547'; ctx.lineWidth = k; ctx.setLineDash([2 * k, 1.5 * k]); ctx.strokeRect(x0 - 0.5 * k, r.y - 1.5 * k, cw + 2 * k, r.h + 3 * k); ctx.setLineDash([]); }   // Đ3: trong các toán đứng sau có toán tay bạn đè được
     }
-    if (r.edge) { ctx.globalAlpha = 1; ctx.strokeStyle = r.edge; ctx.lineWidth = k; ctx.strokeRect(r.x - 1.5 * k, r.y - 1.5 * k, bw + 3 * k, r.h + 3 * k); }
+    if (r.edge) { ctx.globalAlpha = 1; ctx.strokeStyle = r.edge; ctx.lineWidth = k; if (r.dut) ctx.setLineDash([2 * k, 1.5 * k]); ctx.strokeRect(r.x - 1.5 * k, r.y - 1.5 * k, bw + 3 * k, r.h + 3 * k); ctx.setLineDash([]); }   // dut: Đ3 (?doc=dau) tay bạn đè / chặt được
     ctx.globalAlpha = 1;
   }
   // Đang chọn bài: binh đoàn giặc nào cùng phé (đè hoặc bị đè nếu đặt cùng làn) hoặc chặt được / chặt mình thì đánh dấu (Founder 02/12 lần 3: dễ tính).
@@ -3826,9 +3849,82 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     }
     return o;
   }
+  /* ---------- Đọc thế trận: BẢN THỬ chờ Founder chọn (03/12 tối: "không biết thực sự mình dàn như thế nào để đè và phá thế của địch") ----------
+     ?doc=khoa  Đ1 nhãn khoá: nhãn giặc ghi LOẠI phé (màu theo loại) + lá cao nhất; Rác ghi số lá; toán trong thế ghi THẾ (không bị đè).
+     ?doc=dau   Đ3 dấu đè được: lúc chưa chọn bài, toán giặc nào tay bạn đè / chặt được (đúng làn, đúng ghép cặp, thử bằng dự báo thật) có viền vàng đứt.
+     ?doc=cham  Đ2 chạm giặc: chạm một toán giặc ra cách phá nó và phé trên tay làm được (lá trên tay và ô nên đặt viền vàng đứt).
+     ?doc=ca    cả ba; ghép được nhiều cờ: ?doc=khoa,cham. Mặc định tắt. Tài liệu: docs/DOC_THE_TRAN_DE_XUAT.md */
+  const DOC = (Q.get('doc') || '').split(','), docOn = (k) => DOC.includes(k) || DOC.includes('ca');
+  const D_KHOA = docOn('khoa'), D_DAU = docOn('dau'), D_CHAM = docOn('cham');
+  const KHOA_MAU = { single: ['LẺ', '#cfc6b4'], pair: ['ĐÔI', '#6cc3b0'], triple: ['SÁM', '#a98be0'], quad: ['TỨ QUÝ', '#e07aa8'], seq: ['SẢNH', '#e8a05a'], sflush: ['SẢNH', '#e8a05a'], dseq: ['ĐÔI THÔNG', '#9fd36a'] };   // không dùng vàng (đè được), đỏ (thua), xanh giáp
+  function khoaNhan(u) {   // Đ1: { t chữ, bg nền, fg chữ, cards lá hiện kèm }
+    const g = V.fm.giac.gOf[u.cell];
+    if (g) return { t: g.type === 'dt' ? 'THẾ ĐÔI THÔNG' : g.type === 'sam' ? 'THẾ SÁM THÔNG' : 'DẢI SẢNH', bg: '#2d2440', fg: '#d8c6f2', cards: [E.topOf(u)] };
+    const m = KHOA_MAU[u.kind];
+    if (!m) return { t: u.kind === 'flush' ? 'THÙNG' : 'RÁC ' + u.cards.length + ' LÁ', bg: '#3b3732', fg: '#a39c90', cards: [] };   // Thùng, Rác nhiều lá: không đè được, chỉ phá bằng Sức
+    const n = u.cards.length;
+    return { t: u.kind === 'seq' || u.kind === 'sflush' ? 'SẢNH ' + n : u.kind === 'dseq' ? n / 2 + ' ĐÔI THÔNG' : m[0], bg: m[1], fg: '#140d10', cards: [E.topOf(u)] };
+  }
+  const loaiChu = (u) => { const n = u.cards.length; return { single: 'lá lẻ', pair: 'Đôi', triple: 'Sám', quad: 'Tứ Quý', seq: 'Sảnh ' + n + ' lá', sflush: 'Sảnh ' + n + ' lá', dseq: n / 2 + ' Đôi Thông' }[u.kind] || 'Rác'; };
+  function chatChu(u) {   // phé chặt được toán u (một ô, không trong thế), theo luật chặt trong engine (chatDuoc)
+    const p = E.dtPairs(u), A = (u.kind === 'single' || u.kind === 'pair') && E.so(u.cards[0]) === 11 && (R.buffs || []).includes('chat_heo');
+    if (u.kind === 'single' && E.isHeo(u)) return 'Ba Đôi Thông, Tứ Quý, Bốn Đôi Thông';
+    if (E.isHeo(u) || p === 3) return 'Tứ Quý, Bốn Đôi Thông';
+    if (u.kind === 'quad') return 'Bốn Đôi Thông';
+    return A ? 'Tứ Quý (Lord Chặt Heo)' : '';
+  }
+  function boChon() {   // các phé đánh được từ tay bài, ít lá và lá nhỏ trước (gợi ý phé rẻ nhất còn làm được)
+    const k = R.F.hand.join(); if (NHO.bk === k) return NHO.bo;
+    NHO.bk = k; NHO.bo = E.enumerateBo(R.F.hand).map((cs) => { cs = cs.slice().sort(E.byCard); const a = E.analyze(cs); return a ? { side: 'ta', cards: cs, kind: a.type, cell: -1, hp: 1 } : null; }).filter(Boolean)
+      .sort((a, b) => a.cards.length - b.cards.length || E.base(E.topOf(a)) - E.base(E.topOf(b)));
+    return NHO.bo;
+  }
+  // Cách phá một toán giặc bằng tay bài hiện có: lọc phé cùng loại hơn lá (hoặc chặt được), rồi thử thật bằng E.forecast ở ô trống cùng làn
+  // (bắt được cả luật ghép cặp trong làn, phé đặt xuống thành thế dàn binh với ô bên cạnh nên hết đè). { how: 'de'|'chat'|'da', cs, cell, wn }
+  function cachPha(cell, fc0) {
+    const F = R.F, g = F.giac[cell]; if (!live(g)) return null;
+    const da = (fc0 || E.forecast(R)).de.find((e) => e.l.side === 'giac' && e.l.cell === cell && e.w.side === 'ta');
+    if (da) return { how: 'da', wn: da.wn, chat: da.chat };
+    if (!(F.plays > 0)) return null;
+    const grp = V.fm.giac.gOf[cell], k = !grp && E.deKey(g), lanes = grp ? [...new Set(grp.cells.map(laneOf))] : [laneOf(cell)];
+    const cand = boChon().filter((x) => (k && E.deKey(x) === k && E.soDe(R, x, g, V.fm, null).v > 0) || (!grp && E.chatDuoc(R, x, g)) || (grp && E.chatThe(x, grp, F.giac)));
+    let thu = 0;
+    for (const x of cand) for (const L of lanes) for (const r of [0, 1, 2]) {
+      const c = r * 4 + L; if (live(F.ta[c]) || !E.canPlace(R, x.cards, c).ok) continue;
+      if (++thu > 24) return null;
+      const ta = F.ta.slice(); ta[c] = E.makeUnit(R, x.cards, c, 'ta', true);
+      const e = E.forecast(R, ta, F.giac).de.find((e) => e.l.side === 'giac' && e.l.cell === cell && e.w.side === 'ta' && e.w.cell === c);
+      if (e) return { how: e.chat ? 'chat' : 'de', cs: x.cards, cell: c };
+    }
+    return null;
+  }
+  function goiY() {   // Đ3: { [ô giặc]: cách phá } cho mọi toán giặc tay bạn phá được; nhớ theo tay bài và bãi
+    if (!inFight() || S.busy || !V) return {};
+    const key = R.F.hand.join() + '|' + R.F.plays + '|' + R.F.turn; if (NHO.gk === key && NHO.gV === V) return NHO.g;
+    const o = {}, fc0 = E.forecast(R); NHO.gk = key; NHO.gV = V; NHO.g = o;
+    for (let c = 0; c < 16; c++) { const p = live(R.F.giac[c]) && cachPha(c, fc0); if (p && p.how !== 'da') o[c] = p; }
+    return o;
+  }
+  function chamGiac(cell) {   // Đ2: chạm toán giặc → cách phá + phé trên tay làm được (lá và ô viền vàng đứt)
+    const u = R.F.giac[cell]; if (!live(u)) { xemQuan(); return; }
+    const grp = V.fm.giac.gOf[cell], k = E.deKey(u), L = laneOf(cell);
+    let h = 'Giặc · <b>' + esc(E.pheName(u.cards)) + '</b> · ' + LANE[L];
+    if (grp) h += '<br>Trong thế <b>' + esc(E.groupName(grp)) + '</b>: toán trong thế không bị đè. ' + (grp.type === 'dt'
+      ? 'Chặt cả thế bằng <b>' + (grp.cells.length === 3 ? 'Tứ Quý</b> hoặc <b>Bốn Đôi Thông' : 'Bốn Đôi Thông</b> trở lên có lá cao hơn <b>' + esc(E.ten(grp.cells.map((c) => E.topOf(R.F.giac[c])).sort(E.byCard).pop()))) + '</b>, đặt cùng làn với một ô của thế'
+      : 'Không đè, không chặt được: phá bằng Sức (công đông lính hơn)');
+    else if (!k) h += '<br>Rác không đè được: phá bằng Sức';
+    else {
+      const ch = chatChu(u), cung = R.F.giac.filter((x) => live(x) && laneOf(x.cell) === L && !V.fm.giac.inF[x.cell] && E.deKey(x) === k).length;
+      h += '<br>Đè: <b>' + loaiChu(u) + '</b> cao hơn <b>' + esc(E.ten(E.topOf(u))) + '</b>, đặt cùng ' + LANE[L] + (ch ? ' · hoặc chặt bằng <b>' + ch + '</b>' : '');
+      if (cung > 1) h += '<br>Làn này có ' + cung + ' ' + loaiChu(u) + ' giặc: hai bên ghép từ toán mạnh nhất, phé của bạn phải hơn toán nó gặp';
+    }
+    const p = cachPha(cell);
+    S.goi = p && p.cs ? { cs: p.cs, cells: [p.cell], V } : null; S.ve = true;
+    h += '<br>' + (p && p.how === 'da' ? 'Đã bị <b>' + esc(p.wn) + '</b> của bạn ' + (p.chat ? 'chặt' : 'đè') : p ? 'Tay bạn: <b>' + esc(E.pheName(p.cs)) + '</b> ' + (p.cs.length > 1 ? '(' + p.cs.map(E.ten).join(' ') + ') ' : '') + (p.how === 'chat' ? 'chặt' : 'đè') + ' được, đặt vào ' + cellName(p.cell) + ' (lá và ô viền vàng)' : 'Tay chưa có phé đè hay chặt được toán này');
+    toast(h, 5600); renderHand();
+  }
   const HOA_MAU = '#b9b4a8';   // trùng hệt, không ai đè: xám, khác vàng (ta đè) và đỏ (giặc đè)
-  const NHAN_DU = Q.get('nhan') === 'du';
-  const NHAN_TO = Math.min(2, Math.max(1, +Q.get('nhanTo') || 1));   // ?nhanTo=1.5 chỉ để xem thử: nhãn lá bài trên bãi to hơn mà bãi giữ nguyên   // ?nhan=du: hiện đủ phé mọi binh đoàn giặc như trước 02/12 lần 3
+  const NHAN_DU = Q.get('nhan') === 'du';   // ?nhan=du: hiện đủ phé mọi binh đoàn giặc như trước 02/12 lần 3
   function fanCards(cards, cx, by, alpha) {
     const n = cards.length, step = 18, x0 = cx - ((n - 1) * step + 52) / 2;
     ctx.globalAlpha = alpha;
@@ -3861,7 +3957,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     }
     if (S.tt) return;   // cảnh tới trắng: không hiện số bài
     // Cỡ nhãn tính theo điểm máy như khi bãi vẽ đủ mật độ (f = dpr0 / dpr), rồi đổi về điểm bãi: bãi vẽ thưa hơn (fitCam) thì nhãn vẫn giữ cỡ cũ trên màn.
-    const M = ctx.getTransform(), f = dpr0 / dpr, kq = (n) => n / f, k = kq(Math.max(1, Math.round(M.a * f * 1.9 * NHAN_TO))), kG = Math.max(k, kq(Math.round(dpr0))), rows = [];   // nhãn giặc cao ít nhất 11 điểm màn hình
+    const M = ctx.getTransform(), f = dpr0 / dpr, kq = (n) => n / f, k = kq(Math.max(1, Math.round(M.a * f * 1.9 * nhanK()))), kG = Math.max(k, kq(Math.round(dpr0))), rows = [];   // nhãn giặc cao ít nhất 11 điểm màn hình
     const fsM = kq(Math.max(Math.round(20 * M.a * f), Math.round(12 * dpr0)));   // cỡ chữ ĐÈ / CHẶT trên nhãn
     const add = (cards, x, y, a, edge, m, kk) => { const bw = rowW(cards) * kk, h = (BGH + 2) * kk, sx = M.a * x + M.e, sy = M.d * y + M.f; rows.push({ cards, a, edge, m, k: kk, bw, w: bw, h, mt: m && !m.sel ? fsM + kk : 0, x: Math.round(sx - bw / 2), y: Math.round(sy - h), top: a === 1 }); return rows[rows.length - 1]; };
     for (let c = 0; c < 16; c++) {
@@ -3872,24 +3968,41 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     // Nhãn phé giặc (Founder 02/12 lần 3: phé giặc các đợt sau "chằng chịt và rối mắt"): mặc định chỉ hiện đủ phé toán ĐẦU mỗi làn
     // (toán đỡ đòn trước), toán sau gộp thành chip "+n" cạnh nhãn đầu làn. Hiện đủ khi: bấm một binh đoàn (hiện cả làn của nó);
     // đang chọn bài (binh đoàn cùng phé, chặt được, bị chặt hiện đủ lá, viền vàng hoặc đỏ, không chữ); chạm ô xem trước khi đặt (S.pv, có chữ ĐÈ / CHẶT / THUA). ?nhan=du hiện tất cả như cũ.
-    const sm = selMarks(), laneP = pickG >= 0 ? laneOf(pickG) : -1, front = [null, null, null, null], sau = [0, 0, 0, 0], selOn = S.sel.length > 0 && !S.tran;
+    const sm = selMarks(), laneP = pickG >= 0 ? laneOf(pickG) : -1, front = [null, null, null, null], sau = [0, 0, 0, 0], sauGy = [0, 0, 0, 0], selOn = S.sel.length > 0 && !S.tran;
     for (const u of V.giac) if (live(u)) { const L = laneOf(u.cell); if (!front[L] || rowOf(u.cell) < rowOf(front[L].cell)) front[L] = u; }
+    const gyM = D_DAU && !selOn && !Object.keys(mark).length && !S.tran ? goiY() : {};   // Đ3 (?doc=dau)
+    if (S.goi && S.goi.V === V && !S.sel.length) for (const c of S.goi.cells) {   // Đ2 (?doc=cham): ô nên đặt, viền vàng đứt
+      const [cu, cv] = cellUV(c), P = [[cu - 1, cv - 1], [cu + 1, cv - 1], [cu + 1, cv + 1], [cu - 1, cv + 1]].map(([a, b]) => iso(a, b));
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#e8c547'; ctx.lineWidth = 2; ctx.beginPath(); P.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.stroke(); ctx.restore();
+    }
     for (const u of V.giac) {
       if (!live(u)) continue;
-      const L = laneOf(u.cell), m = mark[u.cell] || sm[u.cell], on = u.cell === pickG;
-      if (!(NHAN_DU || front[L] === u || L === laneP || m)) { sau[L]++; continue; }
+      const L = laneOf(u.cell), m = mark[u.cell] || sm[u.cell], on = u.cell === pickG, gy = gyM[u.cell];
+      if (!(NHAN_DU || front[L] === u || L === laneP || m)) { sau[L]++; if (gy) sauGy[L]++; continue; }   // Đ3: toán sau đè được không bung nhãn (đỡ rối), chip +n của làn sáng vàng
       const [x, y] = squadTop(u);
-      const r = add(u.cards, x, y - 6, on || m ? 1 : selOn ? 0.5 : AG, on ? '#f0ecdc' : m ? m.col : null, m, kG); r.lane = L; r.dau = front[L] === u;
+      const kh = D_KHOA ? khoaNhan(u) : null;
+      const r = add(kh ? kh.cards : u.cards, x, y - 6, on || m || gy ? 1 : selOn ? 0.5 : AG, on ? '#f0ecdc' : m ? m.col : gy ? '#e8c547' : null, m, kG); r.lane = L; r.dau = front[L] === u; r.tag = kh; r.dut = !on && !m && !!gy;
     }
     ctx.font = Math.round(11 * kG * 1.15) + 'px VT323, monospace';
-    for (const r of rows) if (r.dau && sau[r.lane]) { r.more = '+' + sau[r.lane]; r.fs = Math.round(11 * r.k * 1.15); r.w = r.bw + r.k + Math.ceil(ctx.measureText(r.more).width) + 4 * r.k; }
+    for (const r of rows) if (r.tag) { r.fs = Math.round(11 * r.k * 1.15); r.tw = Math.ceil(ctx.measureText(r.tag.t).width) + 4 * r.k; r.bw += r.tw; r.w = r.bw; r.x = Math.round(r.x - r.tw / 2); }   // Đ1: ô chữ loại phé đứng trước lá
+    for (const r of rows) if (r.dau && sau[r.lane]) { r.more = '+' + sau[r.lane]; r.moreGy = sauGy[r.lane] > 0; r.fs = Math.round(11 * r.k * 1.15); r.w = r.bw + r.k + Math.ceil(ctx.measureText(r.more).width) + 4 * r.k; }
     // xếp: hàng đang chọn hoặc bị đánh dấu giữ nguyên chỗ; còn lại xét từ dưới lên, đè thì đẩy lên trên hàng bị đè (tối đa hai nấc).
     rows.sort((a, b) => (b.top - a.top) || (b.y - a.y));
     const placed = [], gap = k, cham = (r, o) => r.x < o.x + o.w + gap && o.x < r.x + r.w + gap && r.y - r.mt < o.y + o.h + gap && o.y - o.mt < r.y + r.h + gap;
+    // Nhãn to ×1,5 trên điện thoại (03/12 tối): đẩy lên mà lọt mép trên thì xếp xuống dưới hàng bị đè; hết hai nấc vẫn đè thì né ngang (tối đa 60% bề ngang nhãn).
+    const topMin = 2 * dpr;
     for (const r of rows) {
       r.y0 = r.y;
-      for (let t = 0; t < 2; t++) { const q = placed.find((o) => cham(r, o)); if (!q) break; r.y = q.y - q.mt - r.h - gap; }
-      placed.push(r);
+      for (let t = 0; t < 3; t++) {
+        const q = placed.find((o) => cham(r, o)); if (!q) break;
+        if (t === 2) {
+          const dx = r.x + r.w / 2 < q.x + q.w / 2 ? q.x - gap - r.x - r.w : q.x + q.w + gap - r.x, x0 = r.x; r.x = Math.round(r.x + dx);
+          if (r.x < 0 || r.x + r.w > cw || placed.some((o) => cham(r, o))) { r.x = x0; if (r.ta) r.an = true; else if (Math.abs(dx) <= r.w * 0.6) r.x = Math.round(x0 + dx); }   // né ngang không được: nhãn phe ta cất (chạm toán vẫn xem đủ lá), nhãn giặc luôn hiện
+          break;
+        }
+        const len = q.y - q.mt - r.h - gap; r.y = len - r.mt >= topMin ? len : q.y + q.h + gap + r.mt;
+      }
+      if (!r.an) placed.push(r);
     }
     // Bảng trận góc trên phải (Founder 02/12 lần 3: có trận che thế trận giặc): nhãn nào chạm bảng thì hạ xuống ngay dưới bảng.
     const tq = S.tran ? null : tcRect();
@@ -4522,9 +4635,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       if (touch && S.hover !== c) { setHover(c); const xt = xemTruoc(); toast((xt ? xt + '<br>' : '') + 'Chạm lại ô này để đánh ra', xt ? 2600 : 1600); return; }
       placeAt(c); return;
     }
-    S.infoBuff = null; renderInfo();
+    S.infoBuff = null; renderInfo(); if (S.goi) { S.goi = null; renderHand(); }
     const q = squadAt(x, y);
-    if (q) { S.pick = { side: q.side, cell: q.cell }; sfx('click'); xemQuan(); }
+    if (q) { S.pick = { side: q.side, cell: q.cell }; sfx('click'); if (D_CHAM && q.side === 'giac') chamGiac(q.cell); else xemQuan(); }
     else if (c >= 0 && live(V.ta[c])) { S.pick = { side: 'ta', cell: c }; sfx('click'); xemQuan(); }
     else { S.pick = null; if (c < 0) xemBang(x, y, px, py); }
     renderAct();
