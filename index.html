@@ -489,6 +489,7 @@ html.thap.hep .thao-vi, html.thap.hep .thao-nhac { font-size: 12.5px; line-heigh
 .bb-q span { display: flex; align-items: center; gap: 2px; }
 .bb-q b { font-weight: 400; } .bb-q .sat b { color: #ffc2a0; } .bb-q .giap b { color: #b4d4f0; }
 .bb-q b small { font-size: 12px; color: var(--bone-3); margin: 0 1px; } .bb-q b u { text-decoration: none; color: var(--gold); }
+.bb-q .vien { color: #d8a8a0; gap: 3px; } .bb-q .vien b { color: #ff8f80; }   /* G1: phé giặc chờ ở Trại */
 .bb-q .ico { width: 11px; height: 11px; filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); }
 .bb-bar { position: relative; width: var(--bw, 64px); height: 6px; background: #120a0c; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #3c2a2c; }
 .bb-bar s { position: absolute; inset: 1px auto 1px 1px; width: 100%; max-width: calc(100% - 2px); background: #c0303e; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); transition: width .25s steps(5); }
@@ -650,6 +651,9 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     an: { mau: 3, sat: 0.75, vang: 1, lua: 3 },
     waves: 3,
     pheThem: 3,       // thêm bao nhiêu toán giặc tối đa mỗi đợt (trên mức của ải); tay 13 lá cần giặc đông hơn
+    vienDo: true,     // G1: viện binh đứng giữ Trại, đòn dư của ta phải qua viện binh rồi mới vào Trại (tổng quân giặc phải hạ như trước khi có G1)
+    g1Can: { waves: 4, budget: 2 },   // G1 cân lại: giặc chỉ 8 toán ra đòn mỗi lượt nên dễ hẳn (máy tự chơi 47% → 76%); thêm một đợt, sức mỗi đợt ×2 → 57%. ?g1=tat về 3 đợt, sức ×1
+    tienTuyen: 2,     // G1 (Founder 03/12 khuya, docs/PHE_GIAC_GON.md): giặc chỉ đứng 2 hàng đầu (8 ô); phé thừa chờ ở Trại thành viện binh, lấp ô trống đầu lượt sau. 4 = như cũ (?g1=tat)
     budget: { act: [500, 860, 940], step: 0.05, grow: 0.22, elite: 1.3 },   // (02/12 sau đăng lần 10: hạ từ 1000/1100 vì giặc dàn trận, biến hình ở trùm; máy tự chơi thắng ~45%) Sức mỗi đợt giặc: theo ải, theo bước trên bản đồ, đợt sau mạnh hơn
     trai: { act: [300, 520, 800], elite: 1.6 },
     boss: { giap: [600, 1100, 1400], grow: 0.12 },
@@ -1137,6 +1141,10 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
             d = a.d - used; spill(LANE_ORDER[lane].filter((x) => x !== L), false);
           }
         } else spill(LANE_ORDER[lane], false);
+        if (d > 0 && foe === 'giac' && CFG.vienDo && C.vien) for (const t of C.vien) {   // G1: viện binh giữ Trại đỡ đòn dư trước (theo thứ tự chờ)
+          if (d <= 0) break; if (!alive(t)) continue;
+          const h = hitUnit(C, t, d, null, u); h.side = 'vien'; h.cell = null; h.con = C.vien.filter(alive).length; d -= h.n; e.hits.push(h);
+        }
         if (d > 0) {
           if (foe === 'ta') { C.ngai.hp -= d; e.hits.push({ side: 'ngai', n: d, ram: u.bien === 'xe' }); }
           else if (C.thanh) { C.thanh.hp -= d; e.hits.push({ side: 'thanh', n: d, ram: u.bien === 'xe' }); }
@@ -1176,7 +1184,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function tongNow(R) { const F = R.F; if (CFG.luat.tongKet !== 'cuoi') return true; return F.def.kind === 'boss' ? F.turn % CFG.bossTong === 0 : wavesLeft(R) <= 0; }
   // Dự báo kết lượt: chạy giao tranh trên bản sao, không đụng trạng thái thật. fc.de: các cặp đè, chặt sẽ xảy ra; fc.hoa: các cặp trùng hệt, không ai đè.
   function forecast(R, ta, giac) {
-    const F = R.F, de = [], hoa = [], C = { R, F, ta: cloneB(ta || F.ta), giac: cloneB(giac || F.giac), ngai: { hp: R.ngai }, thanh: F.thanh ? { hp: F.thanh.hp } : null,
+    const F = R.F, de = [], hoa = [], C = { R, F, ta: cloneB(ta || F.ta), giac: cloneB(giac || F.giac), vien: (F.vien || []).map((u) => Object.assign({}, u)), ngai: { hp: R.ngai }, thanh: F.thanh ? { hp: F.thanh.hp } : null,
       ev: (e) => { if (e.t === 'de') de.push(e); else if (e.t === 'hoa') hoa.push(e); }, cleanNow: has(R, 'clean_hand') && F.hand.length === 0, tong: tongNow(R) };
     const ta0 = boardSuc(R, C.ta), g0 = boardSuc(R, C.giac);
     combatCore(C);
@@ -1287,9 +1295,10 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function fightDef(R, n) {
     const A = ACTS[R.act], act = R.act + 1;
     if (n.type === 'boss') { const B = A.boss; return { act, kind: 'boss', ten: B.ten, sprite: B.sprite, mo: B.mo, open: B.open, pool: B.pool, per: B.per, giap: CFG.boss.giap[R.act] }; }
-    const elite = n.type === 'elite', b0 = CFG.budget.act[R.act] * (1 + CFG.budget.step * n.f) * (elite ? CFG.budget.elite : 1);
+    const g1 = tienTuyenN() < N && CFG.g1Can ? CFG.g1Can : { waves: CFG.waves, budget: 1 };
+    const elite = n.type === 'elite', b0 = CFG.budget.act[R.act] * (1 + CFG.budget.step * n.f) * (elite ? CFG.budget.elite : 1) * g1.budget;
     const waves = [];
-    for (let w = 0; w < CFG.waves; w++) waves.push(genWave(R, A, b0 * (1 + CFG.budget.grow * w), A.maxPhe + (elite && w ? 1 : 0)));
+    for (let w = 0; w < g1.waves; w++) waves.push(genWave(R, A, b0 * (1 + CFG.budget.grow * w), A.maxPhe + (elite && w ? 1 : 0)));
     const theOf = (kinds) => {   // một thế dàn binh dựng sẵn: ba ô liền số
       const r0 = rankIn(R, A, A.lo, Math.min(A.hi, 11) - 2), s = shuffle(R, [0, 1, 2, 3]), t = pick(R, kinds);
       if (t === 'dt') return { the: 'dt', cards: [0, 1, 2].map((k) => [(r0 + k) * 4 + s[0], (r0 + k) * 4 + s[1]]) };
@@ -1414,7 +1423,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function startFight(R, D) {
     R.ngaiStart = R.ngai; R.fightNo++; R.stats.fights++;
     const F = R.F = { def: D, deck: D.deck ? D.deck.slice() : shuffle(R, R.deck.slice()), discard: [], hand: [], ta: Array(N).fill(null), giac: Array(N).fill(null),
-      wave: -1, turn: 1, plays: playsMax(R), discards: discardsMax(R), over: false, won: false, events: [], burned: false, cleanNow: false,
+      wave: -1, turn: 1, plays: playsMax(R), discards: discardsMax(R), over: false, won: false, events: [], burned: false, cleanNow: false, vien: [],
       thanh: D.kind === 'boss' ? { kind: 'boss', ten: D.ten, sprite: D.sprite, hp: D.giap, max: D.giap } : { kind: 'trai', ten: 'Trại giặc', hp: D.trai, max: D.trai } };
     if (D.kind !== 'thao') {   // lợi thế, bất lợi tạm từ sự kiện ải 2
       F.ngua = (R.ngua || 0) > 0; if (F.ngua) R.ngua--;                                                   // Chuồng Ngựa Hoang: toán Sảnh ra đòn trước
@@ -1426,8 +1435,17 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   }
   function wavesLeft(R) { const F = R.F; return F.def.kind === 'boss' ? Infinity : F.def.waves.length - 1 - F.wave; }
   // Giặc ra phé đầu mỗi lượt: trận thường theo đợt đã định, trận trùm lấy từ kho phé của trùm.
+  // G1: viện binh chờ ở Trại lấp ô trống tiền tuyến, phé chờ lâu nhất trước (đầu lượt, trước phé đợt mới). Trả số toán vừa lên.
+  const tienTuyenN = () => Math.max(1, Math.min(ROWS, CFG.tienTuyen || ROWS)) * LANES;
+  function vienLen(R) {
+    const F = R.F, NG = tienTuyenN(); let n = 0;
+    if (F.vien) F.vien = F.vien.filter(alive);
+    for (let k = 0; k < NG && F.vien && F.vien.length && F.giac.slice(0, NG).some((u) => !u); k++) { const v = F.vien.shift(); if (putGiac(R, v.cards, null, v)) n++; }
+    return n;
+  }
   function spawnTurn(R) {
     const F = R.F, D = F.def;
+    if (F.wave >= 0) vienLen(R);
     if (D.kind === 'boss') {
       if (F.wave < 0) { F.wave = 0; for (const s of D.open) { const p = parseSpec(s); putGiac(R, p.cards, p.cell); } if (D.them) putGiac(R, D.them, null); return true; }
       F.wave++;
@@ -1461,15 +1479,15 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     }
     return best;
   }
-  function putGiac(R, cards, cell) {
-    const F = R.F, a = analyze(cards);
+  function putGiac(R, cards, cell, vien) {   // vien: toán viện binh (đã có lính, có thể đã mất bớt) lên lấp ô
+    const F = R.F, a = analyze(cards), NG = tienTuyenN();
     if (cell == null) {
-      const empty = []; for (let c = 0; c < N; c++) if (!F.giac[c]) empty.push(c);
-      if (!empty.length) return null;
+      const empty = []; for (let c = 0; c < NG; c++) if (!F.giac[c]) empty.push(c);
+      if (!empty.length) { if (NG < N) (F.vien = F.vien || []).push(makeUnit(R, cards, null, 'giac')); return null; }   // G1: tiền tuyến kín thì chờ ở Trại (kiểu cũ 16 ô kín thì bỏ như trước)
       cell = giacFormCell(R, cards, empty);
     }
     if (cell == null) {
-      const empty = []; for (let c = 0; c < N; c++) if (!F.giac[c]) empty.push(c);
+      const empty = []; for (let c = 0; c < NG; c++) if (!F.giac[c]) empty.push(c);
       const rows = [0, 1, 2, 3].map((r) => shuffle(R, empty.filter((c) => (c / LANES | 0) === r))), first = () => rows.find((x) => x.length)[0];
       const behind = shuffle(R, empty.filter((c) => c >= LANES && F.giac[c - LANES] && isThu(F.giac[c - LANES])));
       if (a.type === 'pair') cell = first();                       // vệ binh đứng hàng đầu
@@ -1477,8 +1495,8 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       else cell = first();
     }
     if (F.giac[cell]) return null;
-    const u = makeUnit(R, cards, cell, 'giac'); F.giac[cell] = u;
-    F.events.push({ t: 'goi', side: 'giac', cell, id: u.id }); return u;
+    const u = vien || makeUnit(R, cards, cell, 'giac'); u.cell = cell; F.giac[cell] = u;
+    F.events.push(vien ? { t: 'goi', side: 'giac', cell, id: u.id, vien: true } : { t: 'goi', side: 'giac', cell, id: u.id }); return u;
   }
   function draw(R) {
     const F = R.F, need = handSize(R) - F.hand.length;
@@ -1552,7 +1570,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       // rồng (♠ ♣ ♦) gặp trùm: quét sạch quân trùm trên bãi, đốt một phần giáp trùm; trận đánh tiếp. Huyết Long ♥ thì tới trắng như dưới.
       F.events = []; tt.trum = true; R.stats.rong = R.stats.rong || {}; R.stats.rong[tt.rong] = (R.stats.rong[tt.rong] || 0) + 1;
       tt.giac = F.giac.map((u) => alive(u) ? { cell: u.cell, id: u.id, hp: u.hp } : null).filter(Boolean);
-      for (let c = 0; c < N; c++) F.giac[c] = null;
+      for (let c = 0; c < N; c++) F.giac[c] = null; tt.vien = (F.vien || []).length; F.vien = [];
       tt.dot = Math.min(F.thanh.hp, Math.round(F.thanh.max * CFG.rongTrum[tt.rong])); F.thanh.hp -= tt.dot;
       ev(F, { t: 'rong', tt });
       if (F.thanh.hp <= 0) { tt.thang = true; F.toiTrang = tt; winFight(R); }
@@ -1562,7 +1580,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       F.events = []; F.toiTrang = tt; R.stats.toiTrang = R.stats.toiTrang || {}; R.stats.toiTrang[tt.kind] = (R.stats.toiTrang[tt.kind] || 0) + 1;
       if (tt.rong != null) { R.stats.rong = R.stats.rong || {}; R.stats.rong[tt.rong] = (R.stats.rong[tt.rong] || 0) + 1; }
       tt.giac = F.giac.map((u) => alive(u) ? { cell: u.cell, id: u.id, hp: u.hp } : null).filter(Boolean);
-      for (let c = 0; c < N; c++) F.giac[c] = null;
+      for (let c = 0; c < N; c++) F.giac[c] = null; tt.vien = (F.vien || []).length; F.vien = [];
       F.thanh.hp = 0; F.wave = F.def.waves ? F.def.waves.length - 1 : F.wave;
       ev(F, { t: 'toitrang', tt }); winFight(R);
       return { ok: true, u: F.ta[cell] || null, gold, newGroups: ng, bu: false, toiTrang: tt, events: F.events };
@@ -1591,14 +1609,15 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       const B = side === 'ta' ? F.ta : F.giac;
       for (let cell = 0; cell < N; cell++) { const u = B[cell]; if (u && !alive(u)) { B[cell] = null; if (side === 'ta') F.discard.push(...allCards(u)); ev(F, { t: 'chet', side, cell, id: u.id }); } }
     }
+    if (F.vien) F.vien = F.vien.filter(alive);   // G1: viện binh bị đánh chết ở Trại
   }
-  const hpMap = (F) => ({ ta: F.ta.map((u) => u ? u.hp : null), giac: F.giac.map((u) => u ? u.hp : null), thanh: F.thanh.hp });
-  function fightDone(R) { const F = R.F; return F.thanh.hp <= 0 || (F.def.kind !== 'boss' && wavesLeft(R) <= 0 && !F.giac.some(alive)); }
+  const hpMap = (F) => ({ ta: F.ta.map((u) => u ? u.hp : null), giac: F.giac.map((u) => u ? u.hp : null), thanh: F.thanh.hp, vien: (F.vien || []).length });
+  function fightDone(R) { const F = R.F; return F.thanh.hp <= 0 || (F.def.kind !== 'boss' && wavesLeft(R) <= 0 && !F.giac.some(alive) && !(F.vien && F.vien.some(alive))); }
   function endTurn(R) {
     const F = R.F; if (F.over) return [];
     F.events = [];
     F.cleanNow = has(R, 'clean_hand') && F.hand.length === 0;
-    const C = { R, F, ta: F.ta, giac: F.giac, ngai: { hp: R.ngai }, thanh: F.thanh, ev: (e) => F.events.push(e), cleanNow: F.cleanNow, chat: 0, de: 0, tong: tongNow(R) };
+    const C = { R, F, ta: F.ta, giac: F.giac, vien: F.vien, ngai: { hp: R.ngai }, thanh: F.thanh, ev: (e) => F.events.push(e), cleanNow: F.cleanNow, chat: 0, de: 0, tong: tongNow(R) };
     combatCore(C); F.cleanNow = false;
     R.ngai = C.ngai.hp; R.stats.de += C.de;
     if (C.chat) { R.stats.chat += C.chat; if (has(R, 'chat_heo')) { const g = C.chat * CFG.gold.chat; R.gold += g; R.stats.goldGot += g; ev(F, { t: 'vang', b: 'chat_heo', n: g }); } }
@@ -1745,7 +1764,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const lordThuong = (R) => Object.keys(BUFFS).filter((k) => BUFFS[k].rar === 1 && !R.buffs.includes(k));
   // Trận nhỏ (Trạm Canh Cầu, Đoàn Buôn Bị Phục): 1 đợt, giặc và Trại yếu hơn trận thường cùng tầng
   function startNho(R, loai) {
-    const A = ACTS[R.act], n = nodeOf(R), f = n ? n.f : 0, b0 = CFG.budget.act[R.act] * (1 + CFG.budget.step * f) * CFG.nho.budget;
+    const A = ACTS[R.act], n = nodeOf(R), f = n ? n.f : 0, b0 = CFG.budget.act[R.act] * (1 + CFG.budget.step * f) * CFG.nho.budget * (tienTuyenN() < N && CFG.g1Can ? CFG.g1Can.budget : 1);
     startFight(R, { act: R.act + 1, kind: 'wave', elite: false, nho: loai, ten: loai === 'cau' ? 'Lính Canh Cầu' : pick(R, A.names), waves: [genWave(R, A, b0, A.maxPhe)],
       trai: Math.round(CFG.trai.act[R.act] * CFG.nho.trai * (1 + CFG.budget.step * f)) });
     R.phase = 'fight';
@@ -1902,7 +1921,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
 
   const API = { TOI_TRANG, U_PATHS, toiTrangOf, toiTrangMotO, BIEN, bienOf, A_CO, SO, CHAT, KIND, BAC, THE, CFG, ACTS, BUFFS, DECREES, AN, AN_KEYS, EVENTS, ROWS, LANES, N, LINES, base, so, chat, ten, linhLa, idx, card, byCard, analyze, baseMult, pheName, unitName, sanhTen,
     isThu, hasHeo, topOf, linhParts, linhSum, linhOf, alive, allCards, makeUnit, formation, groupName, multParts, factorOf, mOf, sucOf, defOf, attacks, roleOf, deKey, chatDuoc, hitUnit, combatCore, forecast, tongQuan, tongNow, boardSuc,
-    newRun, takeStartLord, botStartLord, genMap, mapPaths, startNho, choices, enterNode, nodeOf, startFight, wavesLeft, handSize, playsMax, discardsMax, parseSpec,
+    newRun, takeStartLord, botStartLord, genMap, mapPaths, startNho, choices, enterNode, nodeOf, startFight, wavesLeft, vienLen, tienTuyenN, putGiac, fightDone, handSize, playsMax, discardsMax, parseSpec,
     canPlace, preview, place, hypo, discardCards, endTurn, removeDead, has, buffSlots, priceOf, sellValue, sellBuff, addCard,
     takeRewardCard, takeRewardBuff, finishReward, buyBuff, buyCard, buyDecree, reroll, removeCard, leaveShop, restHeal, restStamp, eventOf, eventChoose,
     enumerateBo, bestPlay, botActions, botTurn, botPickNode, botShop, botReward, botRest, botEvent, playAuto, deepAssign, CAN8, CAN13,
@@ -1916,7 +1935,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
    Bản đồ phủ kín màn hình: bãi cỏ rêu, rừng, phế tích (PixelLab, v8/assets). Đất ta 16 ô đá cổ: ô thường hiện các hình nhân của lá bài; ô dàn binh thành công trình
    (Đôi Thông dàn binh → tường ngang, dải Sảnh → tháp cung) và vẫn sinh quân. Quân tự đứng trước bàn, đúng làn, đúng vai. Giặc không có bàn, chỉ có binh đoàn.
    Vẽ tạm bằng mã: lối mòn bản đồ, máu, viền ô, vòng chọn, tối mép màn hình, vệt tên, biểu tượng khiên.
-   ?seed=7 cố định chuyến · ?auto máy chơi thay · ?speed=3 · ?mute · luật chờ chốt: ?thuTu=B · ?tongKet=cuoi · ?racBu=0 · ?tay=8 chia 8 lá (bộ cân cũ) */
+   ?seed=7 cố định chuyến · ?auto máy chơi thay · ?speed=3 · ?mute · luật chờ chốt: ?thuTu=B · ?tongKet=cuoi · ?racBu=0 · ?tay=8 chia 8 lá (bộ cân cũ) · ?g1=tat giặc đứng đủ 4 hàng, không viện binh (như trước 03/12 khuya) */
 (function () {
   'use strict';
   const CT = window.TLVQ9_CT || { the: { art: [20, 28, 64, 64] } }, LM = window.TLVQ10_LORD || { lord: {} };
@@ -1927,6 +1946,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   if (Q.get('tongKet')) CFG.luat.tongKet = Q.get('tongKet') === 'cuoi' ? 'cuoi' : 'hiep';
   if (Q.get('racBu')) CFG.luat.racBu = Q.get('racBu') !== '0';
   if (Q.get('tay') === '8') E.deepAssign(CFG, E.CAN8);   // số lá chia: mặc định 13 (Founder 02/12), ?tay=8 về bộ cân cũ
+  if (Q.get('g1') === 'tat') CFG.tienTuyen = 4;   // G1 (03/12 khuya): giặc chỉ đứng 2 hàng đầu, phé thừa thành viện binh ở Trại; ?g1=tat giặc đứng đủ 4 hàng như cũ
   const S = { ve: true, dong: 0, coDi: false, sel: [], busy: false, speed: +(Q.get('speed') || 1), auto: Q.has('auto'), steps: [], step: null, stepT: 0, t: 0, last: 0,
     floats: [], manh: [], corpses: [], hover: -1, pick: null, infoBuff: null, shake: 0, pv: null, pop: {}, rise: {}, kick: {}, lua: {}, sang: {}, nhanLord: {}, hen: [], tally: null, goldShown: null, tran: false, tq0: null };
   let R = null, V = null;
@@ -2187,7 +2207,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     // Lưới giặc (Founder 02/12 lần 3: thế trận giặc rối, khó thấy làn): 16 ô giặc dùng lại ô đá PixelLab của bàn ta, phủ tối ngả đỏ và mờ,
     // để bốn làn hai bên nối thẳng hàng. Không vẽ hình mới, chỉ phủ màu lên hình đã duyệt.
     const tmp = document.createElement('canvas'); tmp.width = tmp.height = 128; const tg = tmp.getContext('2d');
-    const gcs = Array.from({ length: 16 }, (_, c) => c).sort((a, b) => iso(...giacUV(a))[1] - iso(...giacUV(b))[1]);
+    const gcs = Array.from({ length: E.tienTuyenN() }, (_, c) => c).sort((a, b) => iso(...giacUV(a))[1] - iso(...giacUV(b))[1]);   // G1: chỉ 8 ô tiền tuyến (?g1=tat đủ 16 ô)
     for (const c of gcs) {
       tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, 128, 128); tg.drawImage(oDa(c), 0, 0);
       tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(38,8,12,.6)'; tg.fillRect(0, 0, 128, 128);
@@ -2398,7 +2418,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   }
   function snapshot(tween) {
     const F = R.F, old = V;
-    V = { ta: F.ta.map(mkV), giac: F.giac.map(mkV), ngai: R.ngai, thanh: Object.assign({}, F.thanh), wave: F.wave, def: F.def, turn: F.turn };
+    V = { ta: F.ta.map(mkV), giac: F.giac.map(mkV), ngai: R.ngai, thanh: Object.assign({}, F.thanh), wave: F.wave, def: F.def, turn: F.turn, vien: (F.vien || []).length };
     if (old && tween) for (const side of ['ta', 'giac']) V[side].forEach((u, c) => { const o = old[side][c]; if (u && o && o.id === u.id && o.hu != null) Object.assign(u, { hu: o.hu, hv: o.hv, ou: o.ou, ov: o.ov }); });
     relayout(!!(old && tween));
     refresh();
@@ -2432,7 +2452,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     const q = S.qg;   // góc trên phải: tổng sát thương và tổng giáp của giặc, cùng biểu tượng với ô quân ta ở góc dưới trái
     $('tcQ').innerHTML = q ? '<span class="sat" title="Tổng sát thương của giặc"><img class="ico px" alt="" src="' + IMG.bieu_fight + '"><b>' + q.sat + '</b></span><span class="giap" title="Tổng giáp của giặc: toán Thủ và dàn binh">' + KHIEN + '<b>' + q.giap + '</b></span>' : '';
     // bảng trên bãi (Founder 02/12 tối): chỉ số giặc trên lều trại, chỉ số ta trên Ngai
-    datHtml($('bbQ'), $('tcQ').innerHTML);
+    datHtml($('bbQ'), $('tcQ').innerHTML + (V.vien ? '<span class="vien" title="Viện binh chờ ở Trại: lên lấp ô trống tiền tuyến đầu lượt sau"><b>+' + V.vien + '</b> VIỆN BINH</span>' : ''));   // G1
     const so = (a, b) => b != null && b !== a ? a + '<small>→</small><u>' + b + '</u>' : String(a);
     datHtml($('btQ'), '<span class="sat" title="Tổng sát thương quân ta"><img class="ico px" alt="" src="' + IMG.bieu_fight + '"><b>' + so(S.tq.sat, pv && pv.sat) + '</b></span><span class="giap" title="Tổng giáp quân ta">' + KHIEN + '<b>'
       + (S.tran && S.tq0 ? S.tq.giap + '<small>/</small>' + S.tq0.giap : so(S.tq.giap, pv && pv.giap)) + '</b></span>');
@@ -2521,7 +2541,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
     if (trong(BB.gr) || (Math.abs(x - tx) < 64 && y > gy - 20 && y < ty + 14)) {
       const h = Math.max(0, Math.round(V.thanh.hp)), q = S.qg;
       toast('<b>' + (boss ? 'Trùm · ' : D.elite ? 'Tinh nhuệ · ' : '') + esc(D.ten) + '</b> · lượt ' + V.turn + '<br>' + (boss ? 'Giáp trùm ' : 'Trại giặc ') + h + ' / ' + V.thanh.max + ' · '
-        + (boss ? 'ra ' + (D.per + Math.floor((F.turn - 1) / 3)) + ' phé mỗi lượt' : 'đợt ' + (V.wave + 1) + ' / ' + D.waves.length) + (q ? '<br>Giặc: sát thương ' + q.sat + ' · giáp ' + q.giap : ''), 3200);
+        + (boss ? 'ra ' + (D.per + Math.floor((F.turn - 1) / 3)) + ' phé mỗi lượt' : 'đợt ' + (V.wave + 1) + ' / ' + D.waves.length) + (V.vien ? ' · viện binh ' + V.vien : '') + (q ? '<br>Giặc: sát thương ' + q.sat + ' · giáp ' + q.giap : ''), 3200);
       sfx('click'); return true;
     }
     if (trong(BB.tr) || (Math.abs(x - nx) < 44 && y > ndy - 20 && y < ny + 20)) {
@@ -3490,11 +3510,19 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   const stageOff = (u) => u.side === 'ta' ? 0.9 : -0.9;
   const targetUV = (h) => {
     if (h.side === 'ngai') return NGAI_UV.slice();
-    if (h.side === 'thanh') return thanhUV().slice();
+    if (h.side === 'thanh' || h.side === 'vien') return thanhUV().slice();
     const u = V[h.side][h.cell]; return u && u.hu != null ? anchor(u) : (h.side === 'ta' ? cellUV(h.cell) : giacUV(h.cell));
   };
   const heavyOn = (atkKind, T) => SIZE[atkKind] > (T ? SIZE[T.kind] || 1 : 1);
   function applyHit(h, o) {
+    if (h._ap) return; h._ap = true;
+    if (h.side === 'vien') {   // G1: viện binh giữ Trại đỡ đòn dư; số viện binh trên thanh máu Trại giảm khi một toán ngã
+      const [x, y] = iso(...thanhUV()), to = trumHinh(); sfx(h.k >= 2 ? 'block' : 'hit'); vfx('l_chem', x + (Math.random() - 0.5) * 30, y - 14, { fl: Math.random() < 0.5 });
+      float(x + (Math.random() - 0.5) * 36, y - 10 - Math.random() * 10, h.n + (h.kill ? '!' : ''), h.kill ? '#ff4a3a' : '#f0e8d8', h.kill ? 17 : 14, 1.1);   // số trên thân lều, chữ ngã dưới chân: không đè thanh máu Trại trên nóc
+      if (h.kill) float(x, y + 22, 'VIỆN BINH NGÃ', '#ff8f80', 13, 1.3);
+      if (h.con != null && h.con !== V.vien) { V.vien = h.con; renderStats(); }
+      return;
+    }
     if (h.side === 'ngai') { V.ngai -= h.n; S.shake = 5; sfx('ngai'); const [x, y] = iso(...NGAI_UV); float(x, y - 118, '−' + h.n + '!', '#ff4a3a', 22, 1.5); vfx('l_da_vo', x, y - 36); renderStats(); return; }
     if (h.side === 'thanh') { V.thanh.hp -= h.n; if (V.thanh.kind === 'boss') S.trumDau = S.t; sfx('rock'); const [x, y] = iso(...thanhUV()), to = trumHinh(); float(x, y - (to ? 100 : 70), '−' + h.n, '#ffd27a', 20, 1.4); vfx('l_da_vo', x, y - (to ? 48 : 24)); if (V.thanh.hp <= 0) noTrai(); renderTop(); return; }
     if (h.gai) bung('khien_gai', 'Phản ' + h.n);   // Khiên Gai trả đòn vào toán giặc vừa đánh
@@ -3519,7 +3547,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
   function impactFx(x, melee) {
     if (!melee) return;
     const u = byId(x.side, x.cell, x.id), w = u && u.lt === 'giao' ? 'l_dam' : 'l_chem', dir = x.side === 'ta' ? 1 : -1;
-    for (const h of x.hits) { if (h.gai || h.side === 'ngai' || h.side === 'thanh') continue; const [px, py] = iso(...targetUV(h)); vfx(w, px, py - 18, { fl: w === 'l_dam' ? dir < 0 : Math.random() < 0.5 }); }
+    for (const h of x.hits) { if (h.gai || h.side === 'ngai' || h.side === 'thanh' || h.side === 'vien') continue; const [px, py] = iso(...targetUV(h)); vfx(w, px, py - 18, { fl: w === 'l_dam' ? dir < 0 : Math.random() < 0.5 }); }
   }
   function rallyStep(de, atk) {
     const us = new Set();
@@ -3619,7 +3647,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       start() { for (const side of ['ta', 'giac']) for (const u of V[side]) { if (!live(u)) continue; u.brawl = 0; if (Math.abs(u.ou) + Math.abs(u.ov) > 0.01) moveTo(u, 0, 0, 0.7); for (const f of aliveFigs(u)) if (Math.abs(f.ou || 0) + Math.abs(f.ov || 0) > 0.01) figMove(f, 0, 0, 0.5, Math.random() * 0.15); } },
       end() {
         for (const side of ['ta', 'giac']) for (let c = 0; c < 16; c++) { const u = V[side][c]; if (!u) continue; if (e.hp[side][c] == null) setHp(u, 0); else if (live(u)) u.hp = e.hp[side][c]; }
-        V.ngai = e.ngai; V.thanh.hp = e.hp.thanh; refresh(); renderTop();
+        V.ngai = e.ngai; V.thanh.hp = e.hp.thanh; if (e.hp.vien != null) V.vien = e.hp.vien; refresh(); renderTop();
       },
     };
   }
@@ -3628,7 +3656,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       dur: goi.length ? (goi.some((g) => R.F.giac[g.cell] && R.F.giac[g.cell].bien) ? 1.9 : 1.35) : 0.2,
       start() {
         if (dot) { toast(dot.boss ? '<b>Trùm ra quân</b>' : '<b>Đợt ' + (dot.n + 1) + ' / ' + R.F.def.waves.length + '</b> kéo tới', 1600); V.wave = dot.n; if (dot.boss && trumHinh()) { S.trumLenh = S.t; play('trong_3', { vol: 0.55 }); } }
-        const fresh = [];
+        const fresh = [], vn = (R.F.vien || []).length; if (vn !== V.vien) { V.vien = vn; renderStats(); }   // G1: số viện binh trên thanh máu Trại đổi đúng lúc quân lên
         for (const g of goi) { const u = R.F.giac[g.cell]; if (u && u.id === g.id) { V.giac[g.cell] = mkV(u); fresh.push(V.giac[g.cell]); } }
         relayout(true);
         for (const u of fresh) { u.ou = 5; moveTo(u, 0, 0, 1.2); if (u.bien && BH.sp[bhKey(u)]) u.bhShow = S.t + 0.75; }   // giặc biến hình: hình lớn trồi lên sau khi tới chỗ
@@ -4352,6 +4380,7 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
       }
       len = t + 0.9;
     } else { at(0.5, () => main.forEach((h) => hitIt(h))); len = 1.9; }
+    if (main.some((h) => h.side === 'vien')) at(Math.max(1.9, len) - 0.35, () => main.forEach((h) => { if (!h._ap) hitIt(h); }));   // G1: đòn vào viện binh ở Trại (kịch bản nào chưa diễn thì diễn ở cuối)
     return { ev, len: Math.max(1.9, len) };
   }
 
