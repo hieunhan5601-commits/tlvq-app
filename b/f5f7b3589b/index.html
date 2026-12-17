@@ -8662,4 +8662,30 @@ window.TLVQ8_IMG={"quan_do": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtgA
 })();
 
 </script>
-</body></html>
+<script id="webBanCu">/* Chèn vào mọi bản giữ ở /b/<dấu luật>/ lúc đăng web (tools/web_ban_cu.py). Founder 17/12/2026: chơi chung ở bản cũ xong bị về màn đầu cũ, không có thưởng Huyết Thống.
+   Bản cũ chỉ để đánh nốt bàn đang dở:
+   - rời bàn (hết ván, thoát phòng chờ) thì về trang chính, không ở lại màn đầu cũ; mở bàn mới cũng ở trang chính;
+   - hết ván ở bản chưa có Huyết Thống thì ghi kết quả vào tlvq_ket_cho, trang chính nhận thưởng và hiện màn kết (ui.js nhanKetCho). */
+(function () {
+  var di = false, Q = new URLSearchParams(location.search), DA = {};
+  function ve(mo) {
+    if (di) return; di = true; var q = new URLSearchParams();
+    ['tu', 'bf', 'bf_sdk', 'mute', 'may'].forEach(function (k) { if (Q.has(k)) q.set(k, Q.get(k)); }); if (mo) q.set('chung', '1');
+    location.replace('/' + (q.toString() ? '?' + q : ''));
+  }
+  function ghi(C) {
+    var D = C.P.D, k = C.ma + ':' + D.seed; if (DA[k] || window.TLVQ_HTUI) return; DA[k] = 1;
+    var R = D.runs[D.me], H = D.H, st = R.stats || {}, hs = H.stats || {}, n = {}; n[H.pos] = H.map && H.map.nodes[H.pos];
+    var r = { won: !!D.won, over: true, act: H.act, pos: H.pos, path: H.path, phase: 'over', gold: R.gold, buffs: R.buffs, deck: { length: (R.deck || []).length }, map: { nodes: n }, F: { def: { ten: H.F && H.F.def && H.F.def.ten } },
+      stats: { kinds: st.kinds, bien: st.bien, toiTrang: st.toiTrang, dan: st.dan, nodes: hs.nodes, lostAt: hs.lostAt, fights: st.fights, de: st.de } };
+    try { var o = JSON.parse(localStorage.getItem('tlvq_ket_cho') || '{}') || {}; o[k] = { luc: Date.now(), R: r }; localStorage.setItem('tlvq_ket_cho', JSON.stringify(o)); } catch (e) { /* máy chặn lưu */ }
+  }
+  setInterval(function () {
+    var T = window.__TL9; if (di || !T || !T.chung) return; var C = T.chung();
+    if (C) { if (C.P && C.P.D && C.P.D.over) ghi(C); return; }
+    if (T.ban && T.ban()) return;
+    var m = new URLSearchParams(location.search).get('chung') || '';
+    if (!/^[A-Za-z]{4}$/.test(m)) ve(m === '1'); else if (document.getElementById('cgMoi')) ve(true);
+  }, 200);
+})();
+</script></body></html>
